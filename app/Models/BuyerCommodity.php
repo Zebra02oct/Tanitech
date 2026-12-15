@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class BuyerCommodity extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -53,8 +56,10 @@ class BuyerCommodity extends Model
 
     /**
      * Get active grades with prices.
+     *
+     * @return Collection<int, Grade>
      */
-    public function getActiveGradesWithPrices()
+    public function getActiveGradesWithPrices(): Collection
     {
         return $this->grades()
             ->with('latestPrice')

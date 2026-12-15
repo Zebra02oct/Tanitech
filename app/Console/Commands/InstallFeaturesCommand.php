@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use JsonException;
 use Laravel\Chisel\Chisel;
 use Laravel\Chisel\Question;
 use Laravel\Chisel\Script;
@@ -40,9 +41,28 @@ class InstallFeaturesCommand extends Command
         /** @var Script $script */
         $script = require base_path('chisel.php');
 
-        $providedAnswers = $this->option('answers') === null
-            ? []
-            : json_decode((string) $this->option('answers'), true, 512, JSON_THROW_ON_ERROR);
+        $rawAnswers = $this->option('answers');
+        if ($rawAnswers !== null && ! is_string($rawAnswers)) {
+            $this->error('The answers option must be JSON.');
+
+            return self::FAILURE;
+        }
+
+        try {
+            $providedAnswers = $rawAnswers === null
+                ? []
+                : json_decode($rawAnswers, true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $this->error('The answers option must contain valid JSON.');
+
+            return self::FAILURE;
+        }
+
+        if (! is_array($providedAnswers)) {
+            $this->error('The answers option must contain an object or array.');
+
+            return self::FAILURE;
+        }
 
         $answers = $script
             ->collectAnswers()

@@ -1,7 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     Scale,
-    AlertTriangle,
     CheckCircle,
     Clock,
     XCircle,
@@ -61,7 +60,6 @@ interface PageProps {
 export default function ReportShow() {
     const { report } = usePage<PageProps>().props;
     const [adminNote, setAdminNote] = useState(report.admin_note || '');
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const getStatusBadge = (status: string) => {
         const badges: Record<string, { bg: string; text: string; icon: any }> =
@@ -119,11 +117,6 @@ export default function ReportShow() {
             hour: '2-digit',
             minute: '2-digit',
         });
-    };
-
-    const handleStatusUpdate = async (newStatus: string) => {
-        setIsSubmitting(true);
-        // Form will be submitted via standard POST
     };
 
     return (

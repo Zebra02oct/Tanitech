@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\BuyerProfile;
 use App\Models\BuyerCommodity;
+use App\Models\BuyerProfile;
 use App\Models\Commodity;
 use App\Models\Grade;
 use App\Models\Price;
@@ -18,7 +18,9 @@ class BuyerCommoditySeeder extends Seeder
     {
         // Get buyer profile
         $buyer = BuyerProfile::where('business_name', 'PT Sentra Perdana')->first();
-        if (!$buyer) return;
+        if (! $buyer) {
+            return;
+        }
 
         // Get commodities
         $commodities = Commodity::active()->get();
@@ -57,7 +59,9 @@ class BuyerCommoditySeeder extends Seeder
 
         foreach ($commodityData as $commodityName => $data) {
             $commodity = $commodities->where('name', $commodityName)->first();
-            if (!$commodity) continue;
+            if (! $commodity) {
+                continue;
+            }
 
             // Create buyer commodity
             $buyerCommodity = BuyerCommodity::firstOrCreate([

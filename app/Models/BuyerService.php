@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BuyerService extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -46,7 +48,7 @@ class BuyerService extends Model
             return 'Tidak ada minimum';
         }
 
-        return number_format($this->minimum_quantity, 0, ',', '.').' kg';
+        return number_format((float) $this->minimum_quantity, 0, ',', '.').' kg';
     }
 
     /**
@@ -58,6 +60,6 @@ class BuyerService extends Model
             return 'Tidak ada minimum';
         }
 
-        return number_format($this->pickup_minimum_quantity, 0, ',', '.').' kg';
+        return number_format((float) $this->pickup_minimum_quantity, 0, ',', '.').' kg';
     }
 }

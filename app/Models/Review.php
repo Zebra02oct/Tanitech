@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class Review extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -47,8 +50,10 @@ class Review extends Model
 
     /**
      * Get the farmer who gave the review.
+     *
+     * @return HasOneThrough<FarmerProfile, Transaction, $this>
      */
-    public function farmer()
+    public function farmer(): HasOneThrough
     {
         return $this->hasOneThrough(
             FarmerProfile::class,

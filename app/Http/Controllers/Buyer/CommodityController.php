@@ -4,22 +4,24 @@ namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Models\BuyerCommodity;
-use App\Models\BuyerProfile;
 use App\Models\Commodity;
 use App\Models\Grade;
-use App\Models\Price;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class CommodityController extends Controller
 {
     /**
      * Display the commodities management page.
      */
-    public function index()
+    public function index(): Response
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         $buyerCommodities = BuyerCommodity::where('buyer_profile_id', $buyer->id)
             ->with(['commodity', 'grades.latestPrice'])
@@ -38,54 +40,48 @@ class CommodityController extends Controller
     /**
      * Add a new commodity with grades.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $data = $request->validate([
             'commodity_id' => 'required|exists:commodities,id',
             'grades' => 'required|array|min:1',
             'grades.*.name' => 'required|string|max:100',
-            'grades.*.price' => 'required|numeric|min:0',
+            'grades.*.price' => 'required|numeric|min:0|max:9999999999.99',
             'grades.*.description' => 'nullable|string',
         ]);
 
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
-        // Check if already exists
-        $exists = BuyerCommodity::where('buyer_profile_id', $buyer->id)
-            ->where('commodity_id', $request->commodity_id)
-            ->exists();
+        $created = DB::transaction(function () use ($buyer, $data): bool {
+            $commodity = Commodity::query()->whereKey($data['commodity_id'])->firstOrFail();
+            $buyerCommodity = $buyer->buyerCommodities()->firstOrCreate([
+                'commodity_id' => $commodity->id,
+            ], ['is_active' => true]);
 
-        if ($exists) {
+            if (! $buyerCommodity->wasRecentlyCreated) {
+                return false;
+            }
+
+            foreach ($data['grades'] as $gradeData) {
+                $grade = $buyerCommodity->grades()->create([
+                    'name' => $gradeData['name'],
+                    'description' => $gradeData['description'] ?? null,
+                    'is_active' => true,
+                ]);
+                $grade->prices()->create([
+                    'price' => $gradeData['price'],
+                    'unit' => $commodity->unit,
+                    'confirmed_at' => now(),
+                ]);
+            }
+
+            return true;
+        });
+
+        if (! $created) {
             return back()->with('error', 'Komoditas ini sudah ada.');
-        }
-
-        // Create buyer commodity
-        $buyerCommodity = BuyerCommodity::create([
-            'buyer_profile_id' => $buyer->id,
-            'commodity_id' => $request->commodity_id,
-            'is_active' => true,
-        ]);
-
-        // Get commodity unit
-        $commodity = Commodity::find($request->commodity_id);
-
-        // Create grades with initial prices
-        foreach ($request->grades as $gradeData) {
-            $grade = Grade::create([
-                'buyer_commodity_id' => $buyerCommodity->id,
-                'name' => $gradeData['name'],
-                'description' => $gradeData['description'] ?? null,
-                'is_active' => true,
-            ]);
-
-            // Create initial price
-            Price::create([
-                'grade_id' => $grade->id,
-                'price' => $gradeData['price'],
-                'unit' => $commodity->unit,
-                'confirmed_at' => now(),
-            ]);
         }
 
         return back()->with('success', 'Komoditas berhasil ditambahkan.');
@@ -94,34 +90,35 @@ class CommodityController extends Controller
     /**
      * Add a new grade to existing commodity.
      */
-    public function addGrade(Request $request, BuyerCommodity $commodity)
+    public function addGrade(Request $request, BuyerCommodity $commodity): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:9999999999.99',
             'description' => 'nullable|string',
         ]);
 
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($commodity->buyer_profile_id !== $buyer->id) {
             abort(403);
         }
 
-        $grade = Grade::create([
-            'buyer_commodity_id' => $commodity->id,
-            'name' => $request->name,
-            'description' => $request->description,
-            'is_active' => true,
-        ]);
+        DB::transaction(function () use ($commodity, $request): void {
+            $grade = $commodity->grades()->create([
+                'name' => $request->name,
+                'description' => $request->description,
+                'is_active' => true,
+            ]);
 
-        Price::create([
-            'grade_id' => $grade->id,
-            'price' => $request->price,
-            'unit' => $commodity->commodity->unit,
-            'confirmed_at' => now(),
-        ]);
+            $grade->prices()->create([
+                'price' => $request->price,
+                'unit' => $commodity->commodity->unit,
+                'confirmed_at' => now(),
+            ]);
+        });
 
         return back()->with('success', 'Grade berhasil ditambahkan.');
     }
@@ -129,7 +126,7 @@ class CommodityController extends Controller
     /**
      * Update a grade.
      */
-    public function updateGrade(Request $request, Grade $grade)
+    public function updateGrade(Request $request, Grade $grade): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:100',
@@ -139,6 +136,7 @@ class CommodityController extends Controller
 
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($grade->buyerCommodity->buyer_profile_id !== $buyer->id) {
             abort(403);
@@ -156,10 +154,11 @@ class CommodityController extends Controller
     /**
      * Delete a grade.
      */
-    public function deleteGrade(Grade $grade)
+    public function deleteGrade(Grade $grade): RedirectResponse
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($grade->buyerCommodity->buyer_profile_id !== $buyer->id) {
             abort(403);
@@ -173,7 +172,7 @@ class CommodityController extends Controller
     /**
      * Update a commodity.
      */
-    public function update(Request $request, BuyerCommodity $commodity)
+    public function update(Request $request, BuyerCommodity $commodity): RedirectResponse
     {
         $request->validate([
             'is_active' => 'boolean',
@@ -181,6 +180,7 @@ class CommodityController extends Controller
 
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($commodity->buyer_profile_id !== $buyer->id) {
             abort(403);
@@ -196,10 +196,11 @@ class CommodityController extends Controller
     /**
      * Remove a commodity.
      */
-    public function destroy(BuyerCommodity $commodity)
+    public function destroy(BuyerCommodity $commodity): RedirectResponse
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($commodity->buyer_profile_id !== $buyer->id) {
             abort(403);

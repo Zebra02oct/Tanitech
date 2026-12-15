@@ -56,14 +56,14 @@ class DashboardController extends Controller
 
         // Recent sales requests
         $recentSales = SaleRequest::where('buyer_id', $buyer->id)
-            ->with('farmer.user', 'commodity')
+            ->with('farmer:id,user_id', 'farmer.user:id,name', 'commodity')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
         // Recent transactions
         $recentTransactions = Transaction::where('buyer_id', $buyer->id)
-            ->with('farmer.user', 'commodity')
+            ->with('farmer:id,user_id', 'farmer.user:id,name', 'commodity')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();

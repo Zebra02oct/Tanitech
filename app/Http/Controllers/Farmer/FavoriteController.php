@@ -5,26 +5,23 @@ namespace App\Http\Controllers\Farmer;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Models\Favorite;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class FavoriteController extends Controller
 {
     /**
      * Display the farmer's favorites.
      */
-    public function index()
+    public function index(): Response
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
+        abort_unless($farmer !== null, 403);
 
         $favorites = Favorite::where('farmer_id', $farmer->id)
-            ->with([
-                'buyer.user',
-                'buyer.service',
-                'buyer.buyerCommodities.commodity',
-                'buyer.buyerCommodities.grades.latestPrice',
-            ])
+            ->with('buyer:id,business_name')
             ->orderBy('created_at', 'desc')
             ->paginate(12);
 
@@ -36,10 +33,12 @@ class FavoriteController extends Controller
     /**
      * Add a buyer to favorites.
      */
-    public function store(BuyerProfile $buyer)
+    public function store(BuyerProfile $buyer): RedirectResponse
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
+        abort_unless($farmer !== null, 403);
+        abort_unless(BuyerProfile::publiclyVisible()->whereKey($buyer->id)->exists(), 404);
 
         Favorite::firstOrCreate([
             'farmer_id' => $farmer->id,
@@ -52,10 +51,11 @@ class FavoriteController extends Controller
     /**
      * Remove a buyer from favorites.
      */
-    public function destroy(BuyerProfile $buyer)
+    public function destroy(BuyerProfile $buyer): RedirectResponse
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
+        abort_unless($farmer !== null, 403);
 
         Favorite::where('farmer_id', $farmer->id)
             ->where('buyer_id', $buyer->id)

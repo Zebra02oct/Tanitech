@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 class CustomNotification extends Notification
@@ -11,11 +10,16 @@ class CustomNotification extends Notification
     use Queueable;
 
     protected string $title;
+
     protected string $message;
+
+    /** @var array<string, mixed> */
     protected array $data;
 
     /**
      * Create a new notification instance.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function __construct(string $title, string $message, array $data = [])
     {
@@ -26,6 +30,8 @@ class CustomNotification extends Notification
 
     /**
      * Get the notification's delivery channels.
+     *
+     * @return list<string>
      */
     public function via(object $notifiable): array
     {
@@ -34,6 +40,8 @@ class CustomNotification extends Notification
 
     /**
      * Get the database representation of the notification.
+     *
+     * @return array<string, mixed>
      */
     public function toDatabase(object $notifiable): array
     {
@@ -47,6 +55,8 @@ class CustomNotification extends Notification
 
     /**
      * Get the array representation of the notification.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array
     {

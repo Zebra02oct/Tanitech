@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::table('buyer_profiles', function (Blueprint $table) {
             // Add suspension related fields
             $table->timestamp('suspended_at')->nullable()->after('inactive_reason');
-            $table->foreignId('suspended_by')->nullable()->constrained('users')->nullOnDelete()->after('suspended_at');
+            $table->foreignId('suspended_by')->nullable()->after('suspended_at')->constrained('users')->nullOnDelete();
             $table->string('suspension_reason', 500)->nullable()->after('suspended_by');
 
             // Add suspension status for better clarity
@@ -29,6 +29,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('buyer_profiles', function (Blueprint $table) {
+            $table->dropForeign(['suspended_by']);
+        });
+
         Schema::table('buyer_profiles', function (Blueprint $table) {
             $table->dropColumn([
                 'suspended_at',

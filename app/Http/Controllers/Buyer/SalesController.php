@@ -19,15 +19,16 @@ class SalesController extends Controller
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         $saleRequests = SaleRequest::where('buyer_id', $buyer->id)
-            ->with('farmer.user', 'commodity')
+            ->with('farmer:id,user_id', 'farmer.user:id,name', 'commodity')
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
         $pendingTransactions = Transaction::where('buyer_id', $buyer->id)
             ->where('status', 'pending')
-            ->with('farmer.user', 'commodity')
+            ->with('farmer:id,user_id', 'farmer.user:id,name', 'commodity')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -51,6 +52,7 @@ class SalesController extends Controller
         // Verify buyer owns this request
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($saleRequest->buyer_id !== $buyer->id) {
             abort(403);

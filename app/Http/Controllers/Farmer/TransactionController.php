@@ -29,7 +29,7 @@ class TransactionController extends Controller
         }
 
         $transactions = Transaction::where('farmer_id', $farmer->id)
-            ->with(['buyer', 'commodity', 'review'])
+            ->with(['buyer:id,business_name', 'commodity', 'review'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
@@ -71,12 +71,13 @@ class TransactionController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $data = $request->validate([
             'buyer_id' => 'required|exists:buyer_profiles,id',
             'commodity_id' => 'required|exists:commodities,id',
             'quantity' => 'required|numeric|min:0.01|max:9999999999.99|decimal:0,2',
-            'transaction_date' => 'required|date|before_or_equal:'.now(config('app.business_timezone'))->toDateString(),
+            'transaction_date' => 'required|date|before_or_equal:'.now(config()->string('app.business_timezone'))->toDateString(),
             'notes' => 'nullable|string|max:1000',
+            'submission_key' => ['nullable', 'string', 'regex:/\A[0-9a-f]{32}\z/'],
         ]);
 
         $user = auth()->user();
@@ -87,25 +88,38 @@ class TransactionController extends Controller
         }
 
         // Check if buyer exists and is active
+        $submissionKey = $data['submission_key'] ?? null;
+        $transactions = $farmer->transactions();
+
+        if ($submissionKey !== null && (clone $transactions)->where('submission_key', $submissionKey)->exists()) {
+            return back()->with('success', 'Laporan transaksi ini sudah diterima.');
+        }
+
         $buyer = BuyerProfile::publiclyVisible()
             ->where('verification_status', BuyerProfile::STATUS_APPROVED)
-            ->find($request->buyer_id);
+            ->whereKey($data['buyer_id'])
+            ->first();
         if (! $buyer) {
             throw ValidationException::withMessages([
                 'buyer_id' => 'Pilih pembeli aktif yang sudah terverifikasi.',
             ]);
         }
 
-        Transaction::create([
-            'farmer_id' => $farmer->id,
-            'buyer_id' => $request->buyer_id,
-            'commodity_id' => $request->commodity_id,
-            'quantity' => $request->quantity,
-            'transaction_date' => $request->transaction_date,
-            'notes' => $request->notes,
+        $attributes = [
+            'buyer_id' => $buyer->id,
+            'commodity_id' => $data['commodity_id'],
+            'quantity' => $data['quantity'],
+            'transaction_date' => $data['transaction_date'],
+            'notes' => $data['notes'] ?? null,
             'status' => Transaction::STATUS_PENDING,
             'reported_at' => now(),
-        ]);
+        ];
+
+        if ($submissionKey === null) {
+            $transactions->create($attributes);
+        } else {
+            $transactions->firstOrCreate(['submission_key' => $submissionKey], $attributes);
+        }
 
         return back()->with('success', 'Transaksi berhasil dilaporkan. Menunggu konfirmasi dari pembeli.');
     }
@@ -118,7 +132,7 @@ class TransactionController extends Controller
         $user = auth()->user();
         $farmer = $user->farmerProfile;
 
-        if ($transaction->farmer_id !== $farmer->id) {
+        if (! $farmer || $transaction->farmer_id !== $farmer->id) {
             abort(403);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,10 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Transaction extends Model
 {
+    protected $hidden = ['submission_key'];
+
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
         'farmer_id',
+        'submission_key',
         'buyer_id',
         'commodity_id',
         'quantity',

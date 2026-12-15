@@ -3,14 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\BuyerProfile;
-use App\Models\BuyerCommodity;
 use App\Models\Commodity;
 use App\Models\FarmerProfile;
-use App\Models\Grade;
-use App\Models\Price;
 use App\Models\Review;
 use App\Models\Transaction;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class TransactionSeeder extends Seeder
@@ -22,11 +18,15 @@ class TransactionSeeder extends Seeder
     {
         // Get buyer profile
         $buyer = BuyerProfile::where('business_name', 'PT Sentra Perdana')->first();
-        if (!$buyer) return;
+        if (! $buyer) {
+            return;
+        }
 
         // Get farmer profile
         $farmer = FarmerProfile::first();
-        if (!$farmer) return;
+        if (! $farmer) {
+            return;
+        }
 
         // Get commodities
         $commodities = Commodity::active()->get();
@@ -101,7 +101,9 @@ class TransactionSeeder extends Seeder
 
         foreach ($transactionsData as $data) {
             $commodity = $commodities->where('name', $data['commodity'])->first();
-            if (!$commodity) continue;
+            if (! $commodity) {
+                continue;
+            }
 
             $transaction = Transaction::create([
                 'farmer_id' => $farmer->id,
@@ -112,11 +114,11 @@ class TransactionSeeder extends Seeder
                 'status' => $data['status'],
                 'reported_at' => now()->subDays($data['days_ago'] + 1),
                 'confirmed_at' => $data['status'] === 'confirmed' ? now()->subDays($data['days_ago'] - 1) : null,
-                'confirmed_by' => $data['status'] === 'confirmed' ? $buyer->user_id : null,
+                'responded_by' => $data['status'] === 'confirmed' ? $buyer->user_id : null,
             ]);
 
             // Create review if confirmed
-            if ($data['status'] === 'confirmed' && $data['ratings']) {
+            if ($data['status'] === 'confirmed') {
                 Review::create([
                     'transaction_id' => $transaction->id,
                     'price_rating' => $data['ratings']['price'],

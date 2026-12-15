@@ -397,10 +397,10 @@ Harga diperbarui:
 | 3   | Validasi alur Sale Request                | ✅     |
 | 4   | Validasi alur Transaction Report          | ✅     |
 | 5   | Validasi konfirmasi & penolakan transaksi | ✅     |
-| 6   | Implementasi price expiry 30 hari       | ✅     |
-| 7   | Validasi aturan review                   | ✅     |
-| 8   | Pengujian akses ilegal                   | ✅     |
-| 9   | Pengujian responsive mobile              | ✅     |
+| 6   | Implementasi price expiry 30 hari         | ✅     |
+| 7   | Validasi aturan review                    | ✅     |
+| 8   | Pengujian akses ilegal                    | ✅     |
+| 9   | Pengujian responsive mobile               | ✅     |
 
 ### Tahap 2 — Wajib untuk MVP (P1) ⬜
 

@@ -2,13 +2,14 @@
 
 namespace App\Services;
 
-use App\Models\User;
-use App\Models\Transaction;
 use App\Models\SaleRequest;
-use App\Notifications\TransactionConfirmedNotification;
-use App\Notifications\TransactionRejectedNotification;
+use App\Models\Transaction;
+use App\Models\User;
+use App\Notifications\CustomNotification;
 use App\Notifications\SaleRequestAcceptedNotification;
 use App\Notifications\SaleRequestDeclinedNotification;
+use App\Notifications\TransactionConfirmedNotification;
+use App\Notifications\TransactionRejectedNotification;
 
 class NotificationService
 {
@@ -41,7 +42,7 @@ class NotificationService
     {
         $farmer = $saleRequest->farmer;
         if ($farmer && $farmer->user) {
-            $farmer->user->notify(new SaleRequestAcceptedNotification($saleRequest));
+            $farmer->user->notify(new SaleRequestAcceptedNotification);
         }
     }
 
@@ -52,12 +53,14 @@ class NotificationService
     {
         $farmer = $saleRequest->farmer;
         if ($farmer && $farmer->user) {
-            $farmer->user->notify(new SaleRequestDeclinedNotification($saleRequest));
+            $farmer->user->notify(new SaleRequestDeclinedNotification);
         }
     }
 
     /**
      * Send custom notification to a user.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function sendToUser(User $user, string $title, string $message, array $data = []): void
     {
@@ -66,6 +69,9 @@ class NotificationService
 
     /**
      * Send notification to multiple users.
+     *
+     * @param  array<User>  $users
+     * @param  array<string, mixed>  $data
      */
     public function sendToUsers(array $users, string $title, string $message, array $data = []): void
     {

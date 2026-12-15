@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - dev
   pull_request:
 
 permissions:
@@ -31,11 +32,22 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Validate Composer manifest and lockfile
+        run: composer validate --strict --no-check-publish
+
       - name: Setup Application
         run: composer setup
 
       - name: Run CI Checks
         run: composer ci:check
+
+      - name: Audit PHP dependencies
+        if: ${{ !cancelled() }}
+        run: composer audit --locked --no-interaction
+
+      - name: Audit frontend dependencies
+        if: ${{ !cancelled() }}
+        run: npm audit
 
   mysql:
     runs-on: ubuntu-latest
@@ -56,7 +68,6 @@ jobs:
           --health-retries=20
     env:
       APP_ENV: testing
-      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
@@ -77,8 +88,12 @@ jobs:
           coverage: none
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist
+      - name: Generate test application key
+        run: php -r 'file_put_contents(getenv("GITHUB_ENV"), "APP_KEY=base64:".base64_encode(random_bytes(32)).PHP_EOL, FILE_APPEND);'
       - name: Test database setup
         run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan db:seed --class=RoleSeeder --force
       - name: Test application on MySQL

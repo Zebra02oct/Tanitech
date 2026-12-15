@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Report extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -92,8 +94,7 @@ class Report extends Model
             self::TYPE_PRICE_ISSUE => 'Masalah Harga',
             self::TYPE_FRAUD_SUSPECTED => 'Dugaan Penipuan',
             self::TYPE_INAPPROPRIATE_BEHAVIOR => 'Perilaku Tidak Pantas',
-            self::TYPE_OTHER => 'Lainnya',
-            default => $this->type,
+            default => 'Lainnya',
         };
     }
 
@@ -106,8 +107,7 @@ class Report extends Model
             self::STATUS_PENDING => 'Menunggu',
             self::STATUS_REVIEWING => 'Sedang Ditinjau',
             self::STATUS_RESOLVED => 'Selesai',
-            self::STATUS_DISMISSED => 'Ditolak',
-            default => $this->status,
+            default => 'Ditolak',
         };
     }
 }

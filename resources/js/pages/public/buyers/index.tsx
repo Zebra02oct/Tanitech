@@ -1,12 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
-import {
-    MapPin,
-    Check,
-    ArrowRight,
-    SlidersHorizontal,
-    Star,
-} from 'lucide-react';
+import { MapPin, Check, ArrowRight, SlidersHorizontal } from 'lucide-react';
 
 // Type definitions
 interface Commodity {

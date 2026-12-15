@@ -3,7 +3,6 @@ import {
     Users,
     CheckCircle,
     Clock,
-    AlertTriangle,
     Package,
     TrendingUp,
     TrendingDown,
@@ -16,7 +15,7 @@ import {
     UserPlus,
     FileText,
     Shield,
-    ChevronRight
+    ChevronRight,
 } from 'lucide-react';
 
 interface Transaction {
@@ -64,7 +63,11 @@ interface Stats {
 
 interface ActivityItem {
     id: number;
-    type: 'user_registered' | 'transaction_confirmed' | 'verification' | 'report_submitted';
+    type:
+        | 'user_registered'
+        | 'transaction_confirmed'
+        | 'verification'
+        | 'report_submitted';
     message: string;
     time: string;
     created_at: string;
@@ -82,15 +85,18 @@ interface PageProps {
 }
 
 // Simple SVG Line Chart Component
-function SimpleLineChart({ data, color = '#22c55e', height = 120, labels = [] }: {
+function SimpleLineChart({
+    data,
+    color = '#22c55e',
+    height = 120,
+}: {
     data: number[];
     color?: string;
     height?: number;
-    labels?: string[];
 }) {
     if (!data || data.length === 0) {
         return (
-            <div className="flex items-center justify-center h-[120px] text-muted-foreground text-sm">
+            <div className="text-muted-foreground flex h-[120px] items-center justify-center text-sm">
                 Tidak ada data
             </div>
         );
@@ -107,23 +113,44 @@ function SimpleLineChart({ data, color = '#22c55e', height = 120, labels = [] }:
 
     const points = data.map((value, index) => {
         const x = padding.left + (index / (data.length - 1 || 1)) * chartWidth;
-        const y = padding.top + chartHeight - ((value - min) / range) * chartHeight;
+        const y =
+            padding.top + chartHeight - ((value - min) / range) * chartHeight;
         return `${x},${y}`;
     });
 
-    const pathD = points.length > 1 ? `M ${points.join(' L ')}` : `M ${points[0]} L ${points[0]}`;
+    const pathD =
+        points.length > 1
+            ? `M ${points.join(' L ')}`
+            : `M ${points[0]} L ${points[0]}`;
     const areaD = `${pathD} L ${padding.left + chartWidth},${padding.top + chartHeight} L ${padding.left},${padding.top + chartHeight} Z`;
 
     return (
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full" preserveAspectRatio="none">
+        <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="w-full"
+            preserveAspectRatio="none"
+        >
             <defs>
-                <linearGradient id={`gradient-${color.replace('#', '')}`} x1="0" y1="0" x2="0" y2="1">
+                <linearGradient
+                    id={`gradient-${color.replace('#', '')}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                >
                     <stop offset="0%" stopColor={color} stopOpacity="0.3" />
                     <stop offset="100%" stopColor={color} stopOpacity="0.05" />
                 </linearGradient>
             </defs>
             <path d={areaD} fill={`url(#gradient-${color.replace('#', '')})`} />
-            <path d={pathD} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+                d={pathD}
+                fill="none"
+                stroke={color}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
             {points.map((point, index) => {
                 const [x, y] = point.split(',').map(Number);
                 return (
@@ -142,37 +169,47 @@ function SimpleLineChart({ data, color = '#22c55e', height = 120, labels = [] }:
 }
 
 // Simple SVG Bar Chart Component
-function SimpleBarChart({ data, color = '#22c55e', maxBars = 6 }: {
+function SimpleBarChart({
+    data,
+    color = '#22c55e',
+    maxBars = 6,
+}: {
     data: { name: string; count: number }[];
     color?: string;
     maxBars?: number;
 }) {
     if (!data || data.length === 0) {
         return (
-            <div className="flex items-center justify-center h-[120px] text-muted-foreground text-sm">
+            <div className="text-muted-foreground flex h-[120px] items-center justify-center text-sm">
                 Tidak ada data
             </div>
         );
     }
 
     const displayData = data.slice(0, maxBars);
-    const max = Math.max(...displayData.map(d => d.count), 1);
+    const max = Math.max(...displayData.map((d) => d.count), 1);
 
     return (
-        <div className="flex items-end gap-3 h-[120px]">
+        <div className="flex h-[120px] items-end gap-3">
             {displayData.map((item, index) => {
                 const height = (item.count / max) * 100;
                 return (
-                    <div key={index} className="flex-1 flex flex-col items-center gap-2">
+                    <div
+                        key={index}
+                        className="flex flex-1 flex-col items-center gap-2"
+                    >
                         <div
                             className="w-full rounded-t transition-all duration-300 hover:opacity-80"
                             style={{
                                 height: `${height}%`,
-                                backgroundColor: index === 0 ? color : `${color}99`
+                                backgroundColor:
+                                    index === 0 ? color : `${color}99`,
                             }}
                         />
-                        <span className="text-xs text-muted-foreground truncate w-full text-center">
-                            {item.name.length > 6 ? item.name.substring(0, 6) + '..' : item.name}
+                        <span className="text-muted-foreground w-full truncate text-center text-xs">
+                            {item.name.length > 6
+                                ? item.name.substring(0, 6) + '..'
+                                : item.name}
                         </span>
                     </div>
                 );
@@ -189,7 +226,7 @@ function StatCard({
     icon: Icon,
     trend,
     trendValue,
-    colorClass
+    colorClass,
 }: {
     title: string;
     value: number | string;
@@ -200,19 +237,23 @@ function StatCard({
     colorClass: string;
 }) {
     return (
-        <div className="bg-white rounded-xl border p-5 dark:bg-zinc-800 hover:shadow-md transition-shadow">
+        <div className="rounded-xl border bg-white p-5 transition-shadow hover:shadow-md dark:bg-zinc-800">
             <div className="flex items-start justify-between">
-                <div className={`w-11 h-11 rounded-xl ${colorClass} flex items-center justify-center`}>
-                    <Icon className="w-5 h-5" />
+                <div
+                    className={`h-11 w-11 rounded-xl ${colorClass} flex items-center justify-center`}
+                >
+                    <Icon className="h-5 w-5" />
                 </div>
                 {trend && trendValue && (
-                    <div className={`flex items-center gap-1 text-xs font-medium ${
-                        trend === 'up' ? 'text-green-600' : 'text-red-600'
-                    }`}>
+                    <div
+                        className={`flex items-center gap-1 text-xs font-medium ${
+                            trend === 'up' ? 'text-green-600' : 'text-red-600'
+                        }`}
+                    >
                         {trend === 'up' ? (
-                            <TrendingUp className="w-3 h-3" />
+                            <TrendingUp className="h-3 w-3" />
                         ) : (
-                            <TrendingDown className="w-3 h-3" />
+                            <TrendingDown className="h-3 w-3" />
                         )}
                         {trendValue}
                     </div>
@@ -220,9 +261,13 @@ function StatCard({
             </div>
             <div className="mt-4">
                 <div className="text-2xl font-bold">{value}</div>
-                <div className="text-sm text-muted-foreground mt-1">{title}</div>
+                <div className="text-muted-foreground mt-1 text-sm">
+                    {title}
+                </div>
                 {subtitle && (
-                    <div className="text-xs text-muted-foreground/70 mt-1">{subtitle}</div>
+                    <div className="text-muted-foreground/70 mt-1 text-xs">
+                        {subtitle}
+                    </div>
                 )}
             </div>
         </div>
@@ -235,7 +280,7 @@ function QuickActionCard({
     description,
     icon: Icon,
     href,
-    colorClass
+    colorClass,
 }: {
     title: string;
     description: string;
@@ -246,24 +291,32 @@ function QuickActionCard({
     return (
         <Link
             href={href}
-            className="group bg-white rounded-xl border p-4 dark:bg-zinc-800 hover:shadow-md hover:border-tani-green/30 transition-all"
+            className="group hover:border-tani-green/30 rounded-xl border bg-white p-4 transition-all hover:shadow-md dark:bg-zinc-800"
         >
             <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-lg ${colorClass} flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-5 h-5" />
+                <div
+                    className={`h-10 w-10 rounded-lg ${colorClass} flex items-center justify-center transition-transform group-hover:scale-110`}
+                >
+                    <Icon className="h-5 w-5" />
                 </div>
                 <div className="flex-1">
-                    <div className="font-medium text-sm">{title}</div>
-                    <div className="text-xs text-muted-foreground">{description}</div>
+                    <div className="text-sm font-medium">{title}</div>
+                    <div className="text-muted-foreground text-xs">
+                        {description}
+                    </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-tani-green transition-colors" />
+                <ChevronRight className="text-muted-foreground group-hover:text-tani-green h-4 w-4 transition-colors" />
             </div>
         </Link>
     );
 }
 
 // Activity Timeline Item
-function ActivityItem({ type, message, time }: {
+function ActivityItem({
+    type,
+    message,
+    time,
+}: {
     type: string;
     message: string;
     time: string;
@@ -271,15 +324,15 @@ function ActivityItem({ type, message, time }: {
     const getIcon = () => {
         switch (type) {
             case 'user_registered':
-                return <UserPlus className="w-4 h-4 text-blue-600" />;
+                return <UserPlus className="h-4 w-4 text-blue-600" />;
             case 'transaction_confirmed':
-                return <CheckCircle className="w-4 h-4 text-green-600" />;
+                return <CheckCircle className="h-4 w-4 text-green-600" />;
             case 'verification':
-                return <Shield className="w-4 h-4 text-purple-600" />;
+                return <Shield className="h-4 w-4 text-purple-600" />;
             case 'report_submitted':
-                return <FileText className="w-4 h-4 text-orange-600" />;
+                return <FileText className="h-4 w-4 text-orange-600" />;
             default:
-                return <Activity className="w-4 h-4 text-gray-600" />;
+                return <Activity className="h-4 w-4 text-gray-600" />;
         }
     };
 
@@ -300,12 +353,14 @@ function ActivityItem({ type, message, time }: {
 
     return (
         <div className="flex items-start gap-3 py-3">
-            <div className={`w-8 h-8 rounded-full ${getBgColor()} flex items-center justify-center flex-shrink-0`}>
+            <div
+                className={`h-8 w-8 rounded-full ${getBgColor()} flex flex-shrink-0 items-center justify-center`}
+            >
                 {getIcon()}
             </div>
-            <div className="flex-1 min-w-0">
-                <p className="text-sm text-foreground">{message}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{time}</p>
+            <div className="min-w-0 flex-1">
+                <p className="text-foreground text-sm">{message}</p>
+                <p className="text-muted-foreground mt-0.5 text-xs">{time}</p>
             </div>
         </div>
     );
@@ -315,8 +370,8 @@ function ActivityItem({ type, message, time }: {
 function EmptyState({ message }: { message: string }) {
     return (
         <div className="flex flex-col items-center justify-center py-8 text-center">
-            <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
-                <Package className="w-8 h-8 text-muted-foreground" />
+            <div className="bg-muted mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                <Package className="text-muted-foreground h-8 w-8" />
             </div>
             <p className="text-muted-foreground text-sm">{message}</p>
         </div>
@@ -331,7 +386,7 @@ export default function AdminDashboard() {
         topCommodities = [],
         userGrowthData = [],
         transactionVolumeData = [],
-        recentActivities = []
+        recentActivities = [],
     } = usePage<PageProps>().props;
 
     // Format currency
@@ -340,7 +395,7 @@ export default function AdminDashboard() {
             style: 'currency',
             currency: 'IDR',
             minimumFractionDigits: 0,
-            maximumFractionDigits: 0
+            maximumFractionDigits: 0,
         }).format(amount);
     };
 
@@ -351,7 +406,7 @@ export default function AdminDashboard() {
             day: 'numeric',
             month: 'short',
             hour: '2-digit',
-            minute: '2-digit'
+            minute: '2-digit',
         }).format(date);
     };
 
@@ -375,20 +430,28 @@ export default function AdminDashboard() {
         <>
             <Head title="Admin Dashboard - TANI TECH" />
 
-            <div className="min-h-screen bg-background">
+            <div className="bg-background min-h-screen">
                 {/* Header */}
-                <header className="border-b bg-white dark:bg-zinc-900 sticky top-0 z-10">
+                <header className="sticky top-0 z-10 border-b bg-white dark:bg-zinc-900">
                     <div className="container mx-auto px-4 py-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-tani-green flex items-center justify-center">
-                                    <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <div className="bg-tani-green flex h-10 w-10 items-center justify-center rounded-xl">
+                                    <svg
+                                        className="h-6 w-6 text-white"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                    >
                                         <path d="M12 2L12 22M12 2C9 5 7 9 7 12M12 2C15 5 17 9 17 12" />
                                     </svg>
                                 </div>
                                 <div>
-                                    <span className="text-xl font-bold text-tani-green">TANI TECH</span>
-                                    <span className="ml-2 px-2 py-1 bg-tani-green/10 text-tani-green text-xs font-medium rounded">
+                                    <span className="text-tani-green text-xl font-bold">
+                                        TANI TECH
+                                    </span>
+                                    <span className="bg-tani-green/10 text-tani-green ml-2 rounded px-2 py-1 text-xs font-medium">
                                         Admin
                                     </span>
                                 </div>
@@ -397,7 +460,7 @@ export default function AdminDashboard() {
                                 href="/logout"
                                 method="post"
                                 as="button"
-                                className="text-sm text-muted-foreground hover:text-tani-green transition-colors"
+                                className="text-muted-foreground hover:text-tani-green text-sm transition-colors"
                             >
                                 Keluar
                             </Link>
@@ -408,12 +471,16 @@ export default function AdminDashboard() {
                 <div className="container mx-auto px-4 py-8">
                     {/* Page Title */}
                     <div className="mb-8">
-                        <h1 className="text-2xl font-bold text-foreground">Dashboard Admin</h1>
-                        <p className="text-muted-foreground mt-1">Selamat datang di panel administrasi TANI TECH</p>
+                        <h1 className="text-foreground text-2xl font-bold">
+                            Dashboard Admin
+                        </h1>
+                        <p className="text-muted-foreground mt-1">
+                            Selamat datang di panel administrasi TANI TECH
+                        </p>
                     </div>
 
                     {/* Stats Grid */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
                         <StatCard
                             title="Total Pengguna"
                             value={stats.total_users}
@@ -444,16 +511,26 @@ export default function AdminDashboard() {
                             value={stats.pending_verifications}
                             subtitle="Verifikasi baru"
                             icon={Clock}
-                            trend={stats.pending_verifications > 0 ? 'down' : undefined}
-                            trendValue={stats.pending_verifications > 0 ? 'Perlu review' : 'Semua clear'}
+                            trend={
+                                stats.pending_verifications > 0
+                                    ? 'down'
+                                    : undefined
+                            }
+                            trendValue={
+                                stats.pending_verifications > 0
+                                    ? 'Perlu review'
+                                    : 'Semua clear'
+                            }
                             colorClass="bg-yellow-100 text-yellow-600"
                         />
                     </div>
 
                     {/* Quick Actions */}
                     <div className="mb-8">
-                        <h2 className="text-lg font-semibold mb-4">Aksi Cepat</h2>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <h2 className="mb-4 text-lg font-semibold">
+                            Aksi Cepat
+                        </h2>
+                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                             <QuickActionCard
                                 title="Verifikasi Pembeli"
                                 description={`${stats.pending_verifications} menunggu`}
@@ -486,19 +563,21 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Charts Section */}
-                    <div className="grid lg:grid-cols-2 gap-6 mb-8">
+                    <div className="mb-8 grid gap-6 lg:grid-cols-2">
                         {/* User Growth Chart */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-5 border-b flex items-center justify-between">
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="flex items-center justify-between border-b p-5">
                                 <div>
-                                    <h2 className="font-semibold flex items-center gap-2">
-                                        <TrendingUp className="w-5 h-5 text-tani-green" />
+                                    <h2 className="flex items-center gap-2 font-semibold">
+                                        <TrendingUp className="text-tani-green h-5 w-5" />
                                         Pertumbuhan Pengguna
                                     </h2>
-                                    <p className="text-xs text-muted-foreground mt-1">6 bulan terakhir</p>
+                                    <p className="text-muted-foreground mt-1 text-xs">
+                                        6 bulan terakhir
+                                    </p>
                                 </div>
                                 {stats.user_growth !== undefined && (
-                                    <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                    <span className="rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-600">
                                         +{stats.user_growth}%
                                     </span>
                                 )}
@@ -517,17 +596,19 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Transaction Volume Chart */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-5 border-b flex items-center justify-between">
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="flex items-center justify-between border-b p-5">
                                 <div>
-                                    <h2 className="font-semibold flex items-center gap-2">
-                                        <BarChart3 className="w-5 h-5 text-tani-green" />
+                                    <h2 className="flex items-center gap-2 font-semibold">
+                                        <BarChart3 className="text-tani-green h-5 w-5" />
                                         Volume Transaksi
                                     </h2>
-                                    <p className="text-xs text-muted-foreground mt-1">6 bulan terakhir</p>
+                                    <p className="text-muted-foreground mt-1 text-xs">
+                                        6 bulan terakhir
+                                    </p>
                                 </div>
                                 {stats.transaction_growth !== undefined && (
-                                    <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                    <span className="rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-600">
                                         +{stats.transaction_growth}%
                                     </span>
                                 )}
@@ -547,17 +628,22 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Top Commodities */}
-                    <div className="bg-white rounded-xl border dark:bg-zinc-800 mb-8">
-                        <div className="p-5 border-b flex items-center justify-between">
+                    <div className="mb-8 rounded-xl border bg-white dark:bg-zinc-800">
+                        <div className="flex items-center justify-between border-b p-5">
                             <div>
-                                <h2 className="font-semibold flex items-center gap-2">
-                                    <Leaf className="w-5 h-5 text-tani-green" />
+                                <h2 className="flex items-center gap-2 font-semibold">
+                                    <Leaf className="text-tani-green h-5 w-5" />
                                     Komoditas Terpopuler
                                 </h2>
-                                <p className="text-xs text-muted-foreground mt-1">Berdasarkan jumlah transaksi</p>
+                                <p className="text-muted-foreground mt-1 text-xs">
+                                    Berdasarkan jumlah transaksi
+                                </p>
                             </div>
-                            <Link href="/admin/commodities" className="text-sm text-tani-green font-medium flex items-center gap-1 hover:gap-2 transition-all">
-                                Lihat semua <ArrowRight className="w-4 h-4" />
+                            <Link
+                                href="/admin/commodities"
+                                className="text-tani-green flex items-center gap-1 text-sm font-medium transition-all hover:gap-2"
+                            >
+                                Lihat semua <ArrowRight className="h-4 w-4" />
                             </Link>
                         </div>
                         <div className="p-5">
@@ -574,49 +660,60 @@ export default function AdminDashboard() {
                     </div>
 
                     {/* Main Content Grid */}
-                    <div className="grid lg:grid-cols-2 gap-6">
+                    <div className="grid gap-6 lg:grid-cols-2">
                         {/* Pending Verifications */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-5 border-b flex items-center justify-between">
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="flex items-center justify-between border-b p-5">
                                 <div>
-                                    <h2 className="font-semibold flex items-center gap-2">
-                                        <Shield className="w-5 h-5 text-tani-green" />
+                                    <h2 className="flex items-center gap-2 font-semibold">
+                                        <Shield className="text-tani-green h-5 w-5" />
                                         Verifikasi Pembeli
                                     </h2>
-                                    <p className="text-xs text-muted-foreground mt-1">
+                                    <p className="text-muted-foreground mt-1 text-xs">
                                         {pendingVerifications.length > 0
                                             ? `${pendingVerifications.length} menunggu review`
                                             : 'Semua terverifikasi'}
                                     </p>
                                 </div>
-                                <Link href="/admin/verifications" className="text-sm text-tani-green font-medium flex items-center gap-1 hover:gap-2 transition-all">
-                                    Lihat semua <ArrowRight className="w-4 h-4" />
+                                <Link
+                                    href="/admin/verifications"
+                                    className="text-tani-green flex items-center gap-1 text-sm font-medium transition-all hover:gap-2"
+                                >
+                                    Lihat semua{' '}
+                                    <ArrowRight className="h-4 w-4" />
                                 </Link>
                             </div>
-                            <div className="divide-y max-h-[320px] overflow-y-auto">
+                            <div className="max-h-[320px] divide-y overflow-y-auto">
                                 {pendingVerifications.length === 0 ? (
                                     <div className="p-6">
                                         <EmptyState message="Tidak ada yang menunggu verifikasi" />
                                     </div>
                                 ) : (
                                     pendingVerifications.map((buyer) => (
-                                        <div key={buyer.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+                                        <div
+                                            key={buyer.id}
+                                            className="hover:bg-muted/50 flex items-center justify-between p-4 transition-colors"
+                                        >
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-yellow-100">
                                                     <span className="text-sm font-medium text-yellow-700">
-                                                        {buyer.business_name.charAt(0).toUpperCase()}
+                                                        {buyer.business_name
+                                                            .charAt(0)
+                                                            .toUpperCase()}
                                                     </span>
                                                 </div>
                                                 <div>
-                                                    <div className="font-medium">{buyer.business_name}</div>
-                                                    <div className="text-sm text-muted-foreground">
+                                                    <div className="font-medium">
+                                                        {buyer.business_name}
+                                                    </div>
+                                                    <div className="text-muted-foreground text-sm">
                                                         {buyer.user.name}
                                                     </div>
                                                 </div>
                                             </div>
                                             <Link
                                                 href={`/admin/verifications/${buyer.id}`}
-                                                className="px-4 py-2 rounded-lg bg-tani-green text-white text-sm font-medium hover:bg-tani-green/90 transition-colors"
+                                                className="bg-tani-green hover:bg-tani-green/90 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
                                             >
                                                 Review
                                             </Link>
@@ -627,54 +724,80 @@ export default function AdminDashboard() {
                         </div>
 
                         {/* Recent Transactions */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-5 border-b flex items-center justify-between">
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="flex items-center justify-between border-b p-5">
                                 <div>
-                                    <h2 className="font-semibold flex items-center gap-2">
-                                        <DollarSign className="w-5 h-5 text-tani-green" />
+                                    <h2 className="flex items-center gap-2 font-semibold">
+                                        <DollarSign className="text-tani-green h-5 w-5" />
                                         Transaksi Terbaru
                                     </h2>
-                                    <p className="text-xs text-muted-foreground mt-1">
+                                    <p className="text-muted-foreground mt-1 text-xs">
                                         {recentTransactions.length > 0
                                             ? `${recentTransactions.length} transaksi terbaru`
                                             : 'Belum ada transaksi'}
                                     </p>
                                 </div>
-                                <Link href="/admin/transactions" className="text-sm text-tani-green font-medium flex items-center gap-1 hover:gap-2 transition-all">
-                                    Lihat semua <ArrowRight className="w-4 h-4" />
+                                <Link
+                                    href="/admin/transactions"
+                                    className="text-tani-green flex items-center gap-1 text-sm font-medium transition-all hover:gap-2"
+                                >
+                                    Lihat semua{' '}
+                                    <ArrowRight className="h-4 w-4" />
                                 </Link>
                             </div>
-                            <div className="divide-y max-h-[320px] overflow-y-auto">
+                            <div className="max-h-[320px] divide-y overflow-y-auto">
                                 {recentTransactions.length === 0 ? (
                                     <div className="p-6">
                                         <EmptyState message="Belum ada transaksi" />
                                     </div>
                                 ) : (
                                     recentTransactions.map((tx) => (
-                                        <div key={tx.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+                                        <div
+                                            key={tx.id}
+                                            className="hover:bg-muted/50 flex items-center justify-between p-4 transition-colors"
+                                        >
                                             <div>
-                                                <div className="font-medium">{tx.buyer.business_name}</div>
-                                                <div className="text-sm text-muted-foreground">
-                                                    {tx.farmer.user.name} - {tx.commodity.name}
+                                                <div className="font-medium">
+                                                    {tx.buyer.business_name}
                                                 </div>
-                                                <div className="text-xs text-muted-foreground/70 mt-1">
+                                                <div className="text-muted-foreground text-sm">
+                                                    {tx.farmer.user.name} -{' '}
+                                                    {tx.commodity.name}
+                                                </div>
+                                                <div className="text-muted-foreground/70 mt-1 text-xs">
                                                     {formatDate(tx.created_at)}
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                                    tx.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                                                    tx.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                                                    tx.status === 'reported' ? 'bg-blue-100 text-blue-800' :
-                                                    'bg-gray-100 text-gray-800'
-                                                }`}>
-                                                    {tx.status === 'confirmed' ? 'Berhasil' :
-                                                     tx.status === 'pending' ? 'Menunggu' :
-                                                     tx.status === 'reported' ? 'Dilaporkan' : tx.status}
+                                                <span
+                                                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                                                        tx.status ===
+                                                        'confirmed'
+                                                            ? 'bg-green-100 text-green-800'
+                                                            : tx.status ===
+                                                                'pending'
+                                                              ? 'bg-yellow-100 text-yellow-800'
+                                                              : tx.status ===
+                                                                  'reported'
+                                                                ? 'bg-blue-100 text-blue-800'
+                                                                : 'bg-gray-100 text-gray-800'
+                                                    }`}
+                                                >
+                                                    {tx.status === 'confirmed'
+                                                        ? 'Berhasil'
+                                                        : tx.status ===
+                                                            'pending'
+                                                          ? 'Menunggu'
+                                                          : tx.status ===
+                                                              'reported'
+                                                            ? 'Dilaporkan'
+                                                            : tx.status}
                                                 </span>
                                                 {tx.total_price && (
-                                                    <div className="text-sm font-medium text-tani-green mt-1">
-                                                        {formatCurrency(tx.total_price)}
+                                                    <div className="text-tani-green mt-1 text-sm font-medium">
+                                                        {formatCurrency(
+                                                            tx.total_price,
+                                                        )}
                                                     </div>
                                                 )}
                                             </div>
@@ -687,31 +810,37 @@ export default function AdminDashboard() {
 
                     {/* Activity Timeline */}
                     {recentActivities.length > 0 && (
-                        <div className="mt-8 bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-5 border-b">
-                                <h2 className="font-semibold flex items-center gap-2">
-                                    <Activity className="w-5 h-5 text-tani-green" />
+                        <div className="mt-8 rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="border-b p-5">
+                                <h2 className="flex items-center gap-2 font-semibold">
+                                    <Activity className="text-tani-green h-5 w-5" />
                                     Aktivitas Terbaru
                                 </h2>
-                                <p className="text-xs text-muted-foreground mt-1">Aktivitas sistem dan pengguna</p>
+                                <p className="text-muted-foreground mt-1 text-xs">
+                                    Aktivitas sistem dan pengguna
+                                </p>
                             </div>
                             <div className="p-5">
-                                <div className="grid md:grid-cols-2 gap-4">
-                                    {recentActivities.slice(0, 6).map((activity) => (
-                                        <ActivityItem
-                                            key={activity.id}
-                                            type={activity.type}
-                                            message={activity.message}
-                                            time={formatRelativeTime(activity.created_at)}
-                                        />
-                                    ))}
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {recentActivities
+                                        .slice(0, 6)
+                                        .map((activity) => (
+                                            <ActivityItem
+                                                key={activity.id}
+                                                type={activity.type}
+                                                message={activity.message}
+                                                time={formatRelativeTime(
+                                                    activity.created_at,
+                                                )}
+                                            />
+                                        ))}
                                 </div>
                             </div>
                         </div>
                     )}
 
                     {/* Footer */}
-                    <div className="mt-8 text-center text-sm text-muted-foreground">
+                    <div className="text-muted-foreground mt-8 text-center text-sm">
                         <p>TANI TECH Admin Panel - © 2024</p>
                     </div>
                 </div>

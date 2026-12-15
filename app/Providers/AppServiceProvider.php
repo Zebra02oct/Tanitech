@@ -4,11 +4,14 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Fortify;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,24 +37,20 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting(): void
     {
-        // Rate limiter untuk password update (throttle:6,1)
-        RateLimiter::for('6,1', function ($job) {
-            return Limit::perMinute(6)->by($job->id ?? $job->ip());
-        });
+        RateLimiter::for('login', function (Request $request): Limit {
+            $input = $request->input(Fortify::username());
+            $username = is_string($input) ? Str::transliterate(Str::lower(trim($input))) : '';
 
-        // Rate limiter untuk login (Fortify requirement)
-        RateLimiter::for('login', function ($request) {
-            $email = (string) $request->input('email', '');
-            return Limit::perMinute(5)->by($email . '|' . $request->ip());
+            return Limit::perMinute(5)->by($username.'|'.$request->ip());
         });
 
         // Rate limiter untuk two-factor authentication
-        RateLimiter::for('two-factor', function ($request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        RateLimiter::for('two-factor', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($request->session()->get('login.id') ?? $request->ip());
         });
 
         // Rate limiter untuk passkeys
-        RateLimiter::for('passkeys', function ($request) {
+        RateLimiter::for('passkeys', function (Request $request): Limit {
             return Limit::perMinute(20)->by($request->ip());
         });
     }

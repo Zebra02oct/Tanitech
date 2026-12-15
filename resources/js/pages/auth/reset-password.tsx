@@ -20,22 +20,24 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
         <>
             <Head title="Reset Password - TANI TECH" />
 
-            <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-emerald-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-green-900/20 flex items-center justify-center p-4">
+            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-50 via-white to-emerald-50 p-4 dark:from-zinc-900 dark:via-zinc-900 dark:to-green-900/20">
                 <div className="w-full max-w-md">
                     {/* Card Container */}
-                    <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-xl border border-border p-8">
+                    <div className="border-border rounded-2xl border bg-white p-8 shadow-xl dark:bg-zinc-800">
                         <AuthHeader />
 
                         {/* Icon */}
-                        <div className="flex justify-center mb-6">
-                            <div className="w-16 h-16 rounded-full bg-tani-green/10 flex items-center justify-center">
-                                <Lock className="w-8 h-8 text-tani-green" />
+                        <div className="mb-6 flex justify-center">
+                            <div className="bg-tani-green/10 flex h-16 w-16 items-center justify-center rounded-full">
+                                <Lock className="text-tani-green h-8 w-8" />
                             </div>
                         </div>
 
-                        <div className="text-center mb-6">
-                            <h2 className="text-lg font-semibold mb-2">Atur Ulang Password</h2>
-                            <p className="text-sm text-muted-foreground">
+                        <div className="mb-6 text-center">
+                            <h2 className="mb-2 text-lg font-semibold">
+                                Atur Ulang Password
+                            </h2>
+                            <p className="text-muted-foreground text-sm">
                                 Masukkan password baru untuk akun Anda.
                             </p>
                         </div>
@@ -43,7 +45,10 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         <Form
                             {...update.form()}
                             transform={(data) => ({ ...data, token, email })}
-                            resetOnSuccess={['password', 'password_confirmation']}
+                            resetOnSuccess={[
+                                'password',
+                                'password_confirmation',
+                            ]}
                             className="space-y-5"
                         >
                             {({ processing, errors }) => (
@@ -57,7 +62,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                             autoComplete="email"
                                             value={email}
                                             readOnly
-                                            className="h-11 bg-muted cursor-not-allowed"
+                                            className="bg-muted h-11 cursor-not-allowed"
                                         />
                                         <InputError
                                             message={errors.email}
@@ -66,7 +71,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label htmlFor="password">Password Baru</Label>
+                                        <Label htmlFor="password">
+                                            Password Baru
+                                        </Label>
                                         <PasswordInput
                                             id="password"
                                             name="password"
@@ -92,18 +99,22 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                                             className="h-11"
                                         />
                                         <InputError
-                                            message={errors.password_confirmation}
+                                            message={
+                                                errors.password_confirmation
+                                            }
                                             className="mt-2"
                                         />
                                     </div>
 
                                     <Button
                                         type="submit"
-                                        className="w-full h-11 bg-tani-green hover:bg-tani-green/90 text-white font-medium rounded-lg mt-2"
+                                        className="bg-tani-green hover:bg-tani-green/90 mt-2 h-11 w-full rounded-lg font-medium text-white"
                                         disabled={processing}
                                         data-test="reset-password-button"
                                     >
-                                        {processing && <Spinner className="mr-2" />}
+                                        {processing && (
+                                            <Spinner className="mr-2" />
+                                        )}
                                         Reset Password
                                     </Button>
                                 </div>
@@ -112,12 +123,22 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                     </div>
 
                     {/* Footer */}
-                    <div className="mt-6 text-center text-xs text-muted-foreground">
+                    <div className="text-muted-foreground mt-6 text-center text-xs">
                         <p>&copy; 2026 TANI TECH. Hak cipta dilindungi.</p>
                         <div className="mt-2 space-x-2">
-                            <a href="/privacy-policy" className="hover:text-tani-green">Kebijakan Privasi</a>
+                            <a
+                                href="/privacy-policy"
+                                className="hover:text-tani-green"
+                            >
+                                Kebijakan Privasi
+                            </a>
                             <span>•</span>
-                            <a href="/terms-of-service" className="hover:text-tani-green">Syarat & Ketentuan</a>
+                            <a
+                                href="/terms-of-service"
+                                className="hover:text-tani-green"
+                            >
+                                Syarat & Ketentuan
+                            </a>
                         </div>
                     </div>
                 </div>

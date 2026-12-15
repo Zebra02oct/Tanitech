@@ -8,15 +8,16 @@ use App\Models\Commodity;
 use App\Models\Report;
 use App\Models\Transaction;
 use App\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
     /**
      * Display the admin dashboard.
      */
-    public function index()
+    public function index(): Response
     {
         // User Stats
         $totalUsers = User::count();
@@ -76,7 +77,7 @@ class DashboardController extends Controller
         }
 
         // Top Commodities by transaction
-        $topCommodities = Transaction::selectRaw('commodities.name, COUNT(*) as count')
+        $topCommodities = DB::table('transactions')->selectRaw('commodities.name, COUNT(*) as count')
             ->join('commodities', 'transactions.commodity_id', '=', 'commodities.id')
             ->groupBy('commodities.name')
             ->orderByDesc('count')

@@ -6,6 +6,7 @@ use App\Models\BuyerProfile;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -21,8 +22,7 @@ class PriceExpiryReminder extends Mailable implements ShouldQueue
         public BuyerProfile $buyerProfile,
         public int $staleCount,
         public int $expiredCount
-    ) {
-    }
+    ) {}
 
     /**
      * Get the message envelope.
@@ -47,7 +47,7 @@ class PriceExpiryReminder extends Mailable implements ShouldQueue
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {

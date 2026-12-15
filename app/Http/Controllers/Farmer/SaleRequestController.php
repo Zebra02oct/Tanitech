@@ -31,7 +31,7 @@ class SaleRequestController extends Controller
             return back()->with('error', 'Silakan lengkapi profil Anda terlebih dahulu.');
         }
 
-        $buyer = BuyerProfile::publiclyVisible()->find($data['buyer_id']);
+        $buyer = BuyerProfile::publiclyVisible()->whereKey($data['buyer_id'])->first();
         if (! $buyer || ! preg_match('/^\+?[0-9][0-9 ()-]{7,19}$/', $buyer->phone)) {
             throw ValidationException::withMessages(['buyer_id' => 'Pembeli belum dapat dihubungi melalui WhatsApp.']);
         }

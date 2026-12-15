@@ -130,7 +130,7 @@ class BuyerController extends Controller
      */
     public function show(BuyerProfile $buyer): Response
     {
-        $buyer = BuyerProfile::publiclyVisible()->findOrFail($buyer->getKey());
+        $buyer = BuyerProfile::publiclyVisible()->whereKey($buyer->id)->firstOrFail();
 
         $buyer->load([
             'service',
@@ -155,14 +155,14 @@ class BuyerController extends Controller
             'verification_status' => $buyer->verification_status,
             'verified_at' => $buyer->verified_at?->toIso8601String(),
             'is_active' => $buyer->is_active,
-            'buyer_commodities' => $buyer->buyerCommodities->map(function ($bc) {
+            'buyer_commodities' => $buyer->buyerCommodities->toBase()->map(function ($bc) {
                 return [
                     'commodity' => [
                         'id' => $bc->commodity->id,
                         'name' => $bc->commodity->name,
                         'unit' => $bc->commodity->unit,
                     ],
-                    'grades' => $bc->grades->map(function ($grade) {
+                    'grades' => $bc->grades->toBase()->map(function ($grade) {
                         $price = $grade->latestPrice;
 
                         return [

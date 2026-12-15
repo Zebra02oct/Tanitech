@@ -22,7 +22,7 @@ return new class extends Migration
                 'price_issue',
                 'fraud_suspected',
                 'inappropriate_behavior',
-                'other'
+                'other',
             ]);
             $table->text('description');
             $table->enum('status', ['pending', 'reviewing', 'resolved', 'dismissed'])->default('pending');

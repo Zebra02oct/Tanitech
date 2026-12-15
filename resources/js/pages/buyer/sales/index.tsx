@@ -92,29 +92,67 @@ export default function SalesIndex() {
     };
 
     const getSaleRequestStatusBadge = (status: string) => {
-        const badges: Record<string, { bg: string; text: string; label: string }> = {
-            pending: { bg: 'bg-yellow-100 text-yellow-800', text: 'Menunggu', label: 'Menunggu' },
-            accepted: { bg: 'bg-green-100 text-green-800', text: 'Diterima', label: 'Diterima' },
-            declined: { bg: 'bg-red-100 text-red-800', text: 'Ditolak', label: 'Ditolak' },
-            completed: { bg: 'bg-blue-100 text-blue-800', text: 'Selesai', label: 'Selesai' },
+        const badges: Record<
+            string,
+            { bg: string; text: string; label: string }
+        > = {
+            pending: {
+                bg: 'bg-yellow-100 text-yellow-800',
+                text: 'Menunggu',
+                label: 'Menunggu',
+            },
+            accepted: {
+                bg: 'bg-green-100 text-green-800',
+                text: 'Diterima',
+                label: 'Diterima',
+            },
+            declined: {
+                bg: 'bg-red-100 text-red-800',
+                text: 'Ditolak',
+                label: 'Ditolak',
+            },
+            completed: {
+                bg: 'bg-blue-100 text-blue-800',
+                text: 'Selesai',
+                label: 'Selesai',
+            },
         };
         const badge = badges[status] || badges.pending;
         return (
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${badge.bg} ${badge.text}`}>
+            <span
+                className={`rounded-full px-2 py-1 text-xs font-medium ${badge.bg} ${badge.text}`}
+            >
                 {badge.label}
             </span>
         );
     };
 
     const getTransactionStatusBadge = (status: string) => {
-        const badges: Record<string, { bg: string; text: string; label: string }> = {
-            pending: { bg: 'bg-yellow-100 text-yellow-800', text: 'Menunggu Konfirmasi', label: 'Menunggu Konfirmasi' },
-            confirmed: { bg: 'bg-green-100 text-green-800', text: 'Dikonfirmasi', label: 'Dikonfirmasi' },
-            rejected: { bg: 'bg-red-100 text-red-800', text: 'Ditolak', label: 'Ditolak' },
+        const badges: Record<
+            string,
+            { bg: string; text: string; label: string }
+        > = {
+            pending: {
+                bg: 'bg-yellow-100 text-yellow-800',
+                text: 'Menunggu Konfirmasi',
+                label: 'Menunggu Konfirmasi',
+            },
+            confirmed: {
+                bg: 'bg-green-100 text-green-800',
+                text: 'Dikonfirmasi',
+                label: 'Dikonfirmasi',
+            },
+            rejected: {
+                bg: 'bg-red-100 text-red-800',
+                text: 'Ditolak',
+                label: 'Ditolak',
+            },
         };
         const badge = badges[status] || badges.pending;
         return (
-            <span className={`px-2 py-1 rounded-full text-xs font-medium ${badge.bg} ${badge.text}`}>
+            <span
+                className={`rounded-full px-2 py-1 text-xs font-medium ${badge.bg} ${badge.text}`}
+            >
                 {badge.label}
             </span>
         );
@@ -124,17 +162,22 @@ export default function SalesIndex() {
         <>
             <Head title="Penjualan - TANI TECH" />
 
-            <div className="min-h-screen bg-background">
+            <div className="bg-background min-h-screen">
                 <header className="border-b bg-white dark:bg-zinc-900">
                     <div className="container mx-auto px-4 py-4">
                         <div className="flex items-center justify-between">
                             <Link href="/" className="flex items-center gap-2">
-                                <div className="w-10 h-10 rounded-xl bg-tani-green flex items-center justify-center">
-                                    <Scale className="w-6 h-6 text-white" />
+                                <div className="bg-tani-green flex h-10 w-10 items-center justify-center rounded-xl">
+                                    <Scale className="h-6 w-6 text-white" />
                                 </div>
-                                <span className="text-xl font-bold text-tani-green">TANI TECH</span>
+                                <span className="text-tani-green text-xl font-bold">
+                                    TANI TECH
+                                </span>
                             </Link>
-                            <Link href="/buyer/dashboard" className="text-sm text-muted-foreground hover:text-tani-green">
+                            <Link
+                                href="/buyer/dashboard"
+                                className="text-muted-foreground hover:text-tani-green text-sm"
+                            >
                                 Kembali ke Dashboard
                             </Link>
                         </div>
@@ -143,113 +186,192 @@ export default function SalesIndex() {
 
                 <div className="container mx-auto px-4 py-8">
                     <div className="mb-8">
-                        <h1 className="text-2xl font-bold">Manajemen Penjualan</h1>
-                        <p className="text-muted-foreground">Kelola permintaan penjualan dan konfirmasi transaksi</p>
+                        <h1 className="text-2xl font-bold">
+                            Manajemen Penjualan
+                        </h1>
+                        <p className="text-muted-foreground">
+                            Kelola permintaan penjualan dan konfirmasi transaksi
+                        </p>
                     </div>
 
                     {/* Pending Transactions to Confirm */}
                     {pendingTransactions.length > 0 && (
                         <div className="mb-8">
-                            <div className="flex items-center gap-2 mb-4">
-                                <AlertCircle className="w-5 h-5 text-yellow-600" />
+                            <div className="mb-4 flex items-center gap-2">
+                                <AlertCircle className="h-5 w-5 text-yellow-600" />
                                 <h2 className="text-lg font-semibold">
-                                    Transaksi Menunggu Konfirmasi ({pendingTransactions.length})
+                                    Transaksi Menunggu Konfirmasi (
+                                    {pendingTransactions.length})
                                 </h2>
                             </div>
 
-                            <div className="bg-white rounded-xl border dark:bg-zinc-800 overflow-hidden mb-8">
+                            <div className="mb-8 overflow-hidden rounded-xl border bg-white dark:bg-zinc-800">
                                 <div className="divide-y">
                                     {pendingTransactions.map((tx) => (
                                         <div key={tx.id} className="p-6">
-                                            <div className="flex items-start justify-between mb-4">
+                                            <div className="mb-4 flex items-start justify-between">
                                                 <div>
-                                                    <h3 className="font-semibold text-lg">{tx.farmer.user.name}</h3>
-                                                    <p className="text-sm text-muted-foreground mt-1">
-                                                        {tx.commodity.name} • {tx.quantity} kg
+                                                    <h3 className="text-lg font-semibold">
+                                                        {tx.farmer.user.name}
+                                                    </h3>
+                                                    <p className="text-muted-foreground mt-1 text-sm">
+                                                        {tx.commodity.name} •{' '}
+                                                        {tx.quantity} kg
                                                     </p>
-                                                    <p className="text-xs text-muted-foreground mt-1">
-                                                        Tanggal transaksi: {formatDate(tx.transaction_date)}
+                                                    <p className="text-muted-foreground mt-1 text-xs">
+                                                        Tanggal transaksi:{' '}
+                                                        {formatDate(
+                                                            tx.transaction_date,
+                                                        )}
                                                     </p>
                                                     {tx.notes && (
-                                                        <p className="text-sm text-muted-foreground mt-2 italic">
+                                                        <p className="text-muted-foreground mt-2 text-sm italic">
                                                             "{tx.notes}"
                                                         </p>
                                                     )}
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <span className="px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs font-medium">
+                                                    <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs font-medium text-yellow-800">
                                                         Konfirmasi Diperlukan
                                                     </span>
                                                 </div>
                                             </div>
 
                                             <div className="flex gap-3">
-                                                <form action={`/buyer/transactions/${tx.id}/confirm`} method="post" className="flex-1">
-                                                    <input type="hidden" name="_method" value="PUT" />
+                                                <form
+                                                    action={`/buyer/transactions/${tx.id}/confirm`}
+                                                    method="post"
+                                                    className="flex-1"
+                                                >
+                                                    <input
+                                                        type="hidden"
+                                                        name="_method"
+                                                        value="PUT"
+                                                    />
                                                     <button
                                                         type="submit"
-                                                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700 transition-colors"
+                                                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 font-medium text-white transition-colors hover:bg-green-700"
                                                     >
-                                                        <Check className="w-4 h-4" />
+                                                        <Check className="h-4 w-4" />
                                                         Konfirmasi
                                                     </button>
                                                 </form>
                                                 <button
                                                     type="button"
-                                                    onClick={() => setRejectingId(tx.id)}
-                                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-red-200 text-red-600 font-medium hover:bg-red-50 transition-colors"
+                                                    onClick={() =>
+                                                        setRejectingId(tx.id)
+                                                    }
+                                                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2.5 font-medium text-red-600 transition-colors hover:bg-red-50"
                                                 >
-                                                    <X className="w-4 h-4" />
+                                                    <X className="h-4 w-4" />
                                                     Tolak
                                                 </button>
                                             </div>
 
                                             {/* Rejection Modal */}
                                             {rejectingId === tx.id && (
-                                                <div className="mt-4 p-4 border border-red-200 rounded-lg bg-red-50">
-                                                    <label className="block text-sm font-medium text-red-800 mb-2">
-                                                        Alasan Penolakan (Wajib):
+                                                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
+                                                    <label className="mb-2 block text-sm font-medium text-red-800">
+                                                        Alasan Penolakan
+                                                        (Wajib):
                                                     </label>
                                                     <select
                                                         value={rejectReason}
-                                                        onChange={(e) => setRejectReason(e.target.value)}
-                                                        className="w-full px-3 py-2 border border-red-300 rounded-lg mb-3 focus:ring-red-500 focus:border-red-500"
+                                                        onChange={(e) =>
+                                                            setRejectReason(
+                                                                e.target.value,
+                                                            )
+                                                        }
+                                                        className="mb-3 w-full rounded-lg border border-red-300 px-3 py-2 focus:border-red-500 focus:ring-red-500"
                                                         required
                                                     >
-                                                        <option value="">Pilih alasan...</option>
-                                                        <option value="Transaksi tidak pernah terjadi">Transaksi tidak pernah terjadi</option>
-                                                        <option value="Data transaksi tidak sesuai">Data transaksi tidak sesuai</option>
-                                                        <option value="Jumlah komoditas berbeda">Jumlah komoditas berbeda</option>
-                                                        <option value="Komoditas tidak diterima">Komoditas tidak diterima</option>
-                                                        <option value="Kesalahan pelaporan">Kesalahan pelaporan</option>
-                                                        <option value="Tidak mengenali laporan tersebut">Tidak mengenali laporan tersebut</option>
-                                                        <option value="Lainnya">Lainnya</option>
+                                                        <option value="">
+                                                            Pilih alasan...
+                                                        </option>
+                                                        <option value="Transaksi tidak pernah terjadi">
+                                                            Transaksi tidak
+                                                            pernah terjadi
+                                                        </option>
+                                                        <option value="Data transaksi tidak sesuai">
+                                                            Data transaksi tidak
+                                                            sesuai
+                                                        </option>
+                                                        <option value="Jumlah komoditas berbeda">
+                                                            Jumlah komoditas
+                                                            berbeda
+                                                        </option>
+                                                        <option value="Komoditas tidak diterima">
+                                                            Komoditas tidak
+                                                            diterima
+                                                        </option>
+                                                        <option value="Kesalahan pelaporan">
+                                                            Kesalahan pelaporan
+                                                        </option>
+                                                        <option value="Tidak mengenali laporan tersebut">
+                                                            Tidak mengenali
+                                                            laporan tersebut
+                                                        </option>
+                                                        <option value="Lainnya">
+                                                            Lainnya
+                                                        </option>
                                                     </select>
-                                                    {rejectReason === 'Lainnya' && (
+                                                    {rejectReason ===
+                                                        'Lainnya' && (
                                                         <textarea
                                                             placeholder="Jelaskan alasan lainnya..."
-                                                            value={customRejectReason}
-                                                            onChange={(e) => setCustomRejectReason(e.target.value)}
-                                                            className="w-full px-3 py-2 border border-red-300 rounded-lg mb-3 focus:ring-red-500 focus:border-red-500"
+                                                            value={
+                                                                customRejectReason
+                                                            }
+                                                            onChange={(e) =>
+                                                                setCustomRejectReason(
+                                                                    e.target
+                                                                        .value,
+                                                                )
+                                                            }
+                                                            className="mb-3 w-full rounded-lg border border-red-300 px-3 py-2 focus:border-red-500 focus:ring-red-500"
                                                             rows={2}
                                                         />
                                                     )}
                                                     <div className="flex gap-2">
-                                                        <form action={`/buyer/transactions/${tx.id}/reject`} method="post" className="flex-1">
-                                                            <input type="hidden" name="_method" value="PUT" />
-                                                            <input type="hidden" name="reason" value={getFinalRejectReason()} />
+                                                        <form
+                                                            action={`/buyer/transactions/${tx.id}/reject`}
+                                                            method="post"
+                                                            className="flex-1"
+                                                        >
+                                                            <input
+                                                                type="hidden"
+                                                                name="_method"
+                                                                value="PUT"
+                                                            />
+                                                            <input
+                                                                type="hidden"
+                                                                name="reason"
+                                                                value={getFinalRejectReason()}
+                                                            />
                                                             <button
                                                                 type="submit"
-                                                                disabled={!canSubmitReject()}
-                                                                className="w-full px-4 py-2 rounded-lg bg-red-600 text-white font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                                                                disabled={
+                                                                    !canSubmitReject()
+                                                                }
+                                                                className="w-full rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                                                             >
                                                                 Kirim Penolakan
                                                             </button>
                                                         </form>
                                                         <button
                                                             type="button"
-                                                            onClick={() => { setRejectingId(null); setRejectReason(''); setCustomRejectReason(''); }}
-                                                            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50"
+                                                            onClick={() => {
+                                                                setRejectingId(
+                                                                    null,
+                                                                );
+                                                                setRejectReason(
+                                                                    '',
+                                                                );
+                                                                setCustomRejectReason(
+                                                                    '',
+                                                                );
+                                                            }}
+                                                            className="rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50"
                                                         >
                                                             Batal
                                                         </button>
@@ -263,16 +385,20 @@ export default function SalesIndex() {
                         </div>
                     )}
 
-                    <div className="grid lg:grid-cols-2 gap-8">
+                    <div className="grid gap-8 lg:grid-cols-2">
                         {/* Sale Requests */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-6 border-b">
-                                <h2 className="font-semibold">Permintaan Penjualan</h2>
-                                <p className="text-sm text-muted-foreground">Permintaan dari petani</p>
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="border-b p-6">
+                                <h2 className="font-semibold">
+                                    Permintaan Penjualan
+                                </h2>
+                                <p className="text-muted-foreground text-sm">
+                                    Permintaan dari petani
+                                </p>
                             </div>
-                            <div className="divide-y max-h-[500px] overflow-y-auto">
+                            <div className="max-h-[500px] divide-y overflow-y-auto">
                                 {saleRequests.data.length === 0 ? (
-                                    <div className="p-6 text-center text-muted-foreground">
+                                    <div className="text-muted-foreground p-6 text-center">
                                         Tidak ada permintaan penjualan
                                     </div>
                                 ) : (
@@ -280,91 +406,188 @@ export default function SalesIndex() {
                                         <div key={sale.id} className="p-4">
                                             <div className="flex items-start justify-between">
                                                 <div>
-                                                    <div className="font-medium">{sale.farmer.user.name}</div>
-                                                    <div className="text-sm text-muted-foreground">
-                                                        {sale.commodity.name} - {sale.estimated_quantity} kg
+                                                    <div className="font-medium">
+                                                        {sale.farmer.user.name}
+                                                    </div>
+                                                    <div className="text-muted-foreground text-sm">
+                                                        {sale.commodity.name} -{' '}
+                                                        {
+                                                            sale.estimated_quantity
+                                                        }{' '}
+                                                        kg
                                                     </div>
                                                     {sale.message && (
-                                                        <div className="mt-2 p-2 rounded bg-muted text-sm">
-                                                            <MessageSquare className="w-3 h-3 inline mr-1" />
+                                                        <div className="bg-muted mt-2 rounded p-2 text-sm">
+                                                            <MessageSquare className="mr-1 inline h-3 w-3" />
                                                             "{sale.message}"
                                                         </div>
                                                     )}
                                                     {sale.decline_reason && (
-                                                        <div className="mt-2 p-2 rounded bg-red-50 text-red-700 text-sm">
-                                                            Alasan penolakan: {sale.decline_reason}
+                                                        <div className="mt-2 rounded bg-red-50 p-2 text-sm text-red-700">
+                                                            Alasan penolakan:{' '}
+                                                            {
+                                                                sale.decline_reason
+                                                            }
                                                         </div>
                                                     )}
                                                 </div>
-                                                {getSaleRequestStatusBadge(sale.status)}
+                                                {getSaleRequestStatusBadge(
+                                                    sale.status,
+                                                )}
                                             </div>
                                             {sale.status === 'pending' && (
                                                 <div className="mt-3">
                                                     <div className="flex gap-2">
-                                                        <form action={`/buyer/sales/${sale.id}`} method="post" className="flex-1">
-                                                            <input type="hidden" name="_method" value="PUT" />
-                                                            <input type="hidden" name="status" value="accepted" />
+                                                        <form
+                                                            action={`/buyer/sales/${sale.id}`}
+                                                            method="post"
+                                                            className="flex-1"
+                                                        >
+                                                            <input
+                                                                type="hidden"
+                                                                name="_method"
+                                                                value="PUT"
+                                                            />
+                                                            <input
+                                                                type="hidden"
+                                                                name="status"
+                                                                value="accepted"
+                                                            />
                                                             <button
                                                                 type="submit"
-                                                                className="w-full px-3 py-1.5 rounded text-sm bg-green-600 text-white hover:bg-green-700"
+                                                                className="w-full rounded bg-green-600 px-3 py-1.5 text-sm text-white hover:bg-green-700"
                                                             >
                                                                 Terima
                                                             </button>
                                                         </form>
                                                         <button
                                                             type="button"
-                                                            onClick={() => setDecliningId(sale.id)}
-                                                            className="flex-1 px-3 py-1.5 rounded text-sm border border-red-200 text-red-600 hover:bg-red-50"
+                                                            onClick={() =>
+                                                                setDecliningId(
+                                                                    sale.id,
+                                                                )
+                                                            }
+                                                            className="flex-1 rounded border border-red-200 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50"
                                                         >
                                                             Tolak
                                                         </button>
                                                     </div>
 
                                                     {/* Decline Form */}
-                                                    {decliningId === sale.id && (
-                                                        <div className="mt-3 p-3 border border-red-200 rounded-lg bg-red-50">
-                                                            <label className="block text-sm font-medium text-red-800 mb-2">
-                                                                Alasan Penolakan (Wajib):
+                                                    {decliningId ===
+                                                        sale.id && (
+                                                        <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3">
+                                                            <label className="mb-2 block text-sm font-medium text-red-800">
+                                                                Alasan Penolakan
+                                                                (Wajib):
                                                             </label>
                                                             <select
-                                                                value={declineReason}
-                                                                onChange={(e) => setDeclineReason(e.target.value)}
-                                                                className="w-full px-3 py-2 border border-red-300 rounded-lg mb-3 focus:ring-red-500 focus:border-red-500"
+                                                                value={
+                                                                    declineReason
+                                                                }
+                                                                onChange={(e) =>
+                                                                    setDeclineReason(
+                                                                        e.target
+                                                                            .value,
+                                                                    )
+                                                                }
+                                                                className="mb-3 w-full rounded-lg border border-red-300 px-3 py-2 focus:border-red-500 focus:ring-red-500"
                                                                 required
                                                             >
-                                                                <option value="">Pilih alasan...</option>
-                                                                <option value="Tidak menerima jenis komoditas ini">Tidak menerima jenis komoditas ini</option>
-                                                                <option value="Kuota sudah penuh">Kuota sudah penuh</option>
-                                                                <option value="Kualitas tidak sesuai standar">Kualitas tidak sesuai standar</option>
-                                                                <option value="Harga tidak sesuai">Harga tidak sesuai</option>
-                                                                <option value="Lainnya">Lainnya</option>
+                                                                <option value="">
+                                                                    Pilih
+                                                                    alasan...
+                                                                </option>
+                                                                <option value="Tidak menerima jenis komoditas ini">
+                                                                    Tidak
+                                                                    menerima
+                                                                    jenis
+                                                                    komoditas
+                                                                    ini
+                                                                </option>
+                                                                <option value="Kuota sudah penuh">
+                                                                    Kuota sudah
+                                                                    penuh
+                                                                </option>
+                                                                <option value="Kualitas tidak sesuai standar">
+                                                                    Kualitas
+                                                                    tidak sesuai
+                                                                    standar
+                                                                </option>
+                                                                <option value="Harga tidak sesuai">
+                                                                    Harga tidak
+                                                                    sesuai
+                                                                </option>
+                                                                <option value="Lainnya">
+                                                                    Lainnya
+                                                                </option>
                                                             </select>
-                                                            {declineReason === 'Lainnya' && (
+                                                            {declineReason ===
+                                                                'Lainnya' && (
                                                                 <textarea
                                                                     placeholder="Jelaskan alasan lainnya..."
-                                                                    value={customDeclineReason}
-                                                                    onChange={(e) => setCustomDeclineReason(e.target.value)}
-                                                                    className="w-full px-3 py-2 border border-red-300 rounded-lg mb-3 focus:ring-red-500 focus:border-red-500"
+                                                                    value={
+                                                                        customDeclineReason
+                                                                    }
+                                                                    onChange={(
+                                                                        e,
+                                                                    ) =>
+                                                                        setCustomDeclineReason(
+                                                                            e
+                                                                                .target
+                                                                                .value,
+                                                                        )
+                                                                    }
+                                                                    className="mb-3 w-full rounded-lg border border-red-300 px-3 py-2 focus:border-red-500 focus:ring-red-500"
                                                                     rows={2}
                                                                 />
                                                             )}
                                                             <div className="flex gap-2">
-                                                                <form action={`/buyer/sales/${sale.id}`} method="post" className="flex-1">
-                                                                    <input type="hidden" name="_method" value="PUT" />
-                                                                    <input type="hidden" name="status" value="declined" />
-                                                                    <input type="hidden" name="decline_reason" value={getFinalDeclineReason()} />
+                                                                <form
+                                                                    action={`/buyer/sales/${sale.id}`}
+                                                                    method="post"
+                                                                    className="flex-1"
+                                                                >
+                                                                    <input
+                                                                        type="hidden"
+                                                                        name="_method"
+                                                                        value="PUT"
+                                                                    />
+                                                                    <input
+                                                                        type="hidden"
+                                                                        name="status"
+                                                                        value="declined"
+                                                                    />
+                                                                    <input
+                                                                        type="hidden"
+                                                                        name="decline_reason"
+                                                                        value={getFinalDeclineReason()}
+                                                                    />
                                                                     <button
                                                                         type="submit"
-                                                                        disabled={!canSubmitDecline()}
-                                                                        className="w-full px-3 py-1.5 rounded text-sm bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                                                                        disabled={
+                                                                            !canSubmitDecline()
+                                                                        }
+                                                                        className="w-full rounded bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700 disabled:opacity-50"
                                                                     >
-                                                                        Kirim Penolakan
+                                                                        Kirim
+                                                                        Penolakan
                                                                     </button>
                                                                 </form>
                                                                 <button
                                                                     type="button"
-                                                                    onClick={() => { setDecliningId(null); setDeclineReason(''); setCustomDeclineReason(''); }}
-                                                                    className="px-3 py-1.5 rounded text-sm border border-gray-300 text-gray-700 hover:bg-gray-50"
+                                                                    onClick={() => {
+                                                                        setDecliningId(
+                                                                            null,
+                                                                        );
+                                                                        setDeclineReason(
+                                                                            '',
+                                                                        );
+                                                                        setCustomDeclineReason(
+                                                                            '',
+                                                                        );
+                                                                    }}
+                                                                    className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
                                                                 >
                                                                     Batal
                                                                 </button>
@@ -380,37 +603,57 @@ export default function SalesIndex() {
                         </div>
 
                         {/* Recent Confirmed Transactions */}
-                        <div className="bg-white rounded-xl border dark:bg-zinc-800">
-                            <div className="p-6 border-b">
-                                <h2 className="font-semibold">Riwayat Transaksi</h2>
-                                <p className="text-sm text-muted-foreground">Transaksi yang sudah dikonfirmasi</p>
+                        <div className="rounded-xl border bg-white dark:bg-zinc-800">
+                            <div className="border-b p-6">
+                                <h2 className="font-semibold">
+                                    Riwayat Transaksi
+                                </h2>
+                                <p className="text-muted-foreground text-sm">
+                                    Transaksi yang sudah dikonfirmasi
+                                </p>
                             </div>
-                            <div className="divide-y max-h-[500px] overflow-y-auto">
-                                {pendingTransactions.filter(t => t.status !== 'pending').length === 0 ? (
-                                    <div className="p-6 text-center text-muted-foreground">
+                            <div className="max-h-[500px] divide-y overflow-y-auto">
+                                {pendingTransactions.filter(
+                                    (t) => t.status !== 'pending',
+                                ).length === 0 ? (
+                                    <div className="text-muted-foreground p-6 text-center">
                                         Belum ada transaksi yang dikonfirmasi
                                     </div>
                                 ) : (
                                     pendingTransactions
-                                        .filter(t => t.status !== 'pending')
+                                        .filter((t) => t.status !== 'pending')
                                         .map((tx) => (
                                             <div key={tx.id} className="p-4">
                                                 <div className="flex items-start justify-between">
                                                     <div>
-                                                        <div className="font-medium">{tx.farmer.user.name}</div>
-                                                        <div className="text-sm text-muted-foreground">
-                                                            {tx.commodity.name} - {tx.quantity} kg
+                                                        <div className="font-medium">
+                                                            {
+                                                                tx.farmer.user
+                                                                    .name
+                                                            }
                                                         </div>
-                                                        <div className="text-xs text-muted-foreground mt-1">
-                                                            {formatDate(tx.transaction_date)}
+                                                        <div className="text-muted-foreground text-sm">
+                                                            {tx.commodity.name}{' '}
+                                                            - {tx.quantity} kg
+                                                        </div>
+                                                        <div className="text-muted-foreground mt-1 text-xs">
+                                                            {formatDate(
+                                                                tx.transaction_date,
+                                                            )}
                                                         </div>
                                                         {tx.rejection_reason && (
-                                                            <div className="mt-2 p-2 rounded bg-red-50 text-red-700 text-sm">
-                                                                Alasan penolakan: {tx.rejection_reason}
+                                                            <div className="mt-2 rounded bg-red-50 p-2 text-sm text-red-700">
+                                                                Alasan
+                                                                penolakan:{' '}
+                                                                {
+                                                                    tx.rejection_reason
+                                                                }
                                                             </div>
                                                         )}
                                                     </div>
-                                                    {getTransactionStatusBadge(tx.status)}
+                                                    {getTransactionStatusBadge(
+                                                        tx.status,
+                                                    )}
                                                 </div>
                                             </div>
                                         ))

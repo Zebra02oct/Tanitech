@@ -19,6 +19,7 @@ class ReviewController extends Controller
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
+        abort_unless($farmer !== null, 403);
 
         // Verify ownership
         if ($transaction->farmer_id !== $farmer->id) {
@@ -37,7 +38,7 @@ class ReviewController extends Controller
                 ->with('error', 'Transaksi ini sudah memiliki review.');
         }
 
-        $transaction->load(['buyer', 'commodity']);
+        $transaction->load(['buyer:id,business_name', 'commodity']);
 
         return Inertia::render('farmer/reviews/create', [
             'transaction' => $transaction,
@@ -60,6 +61,7 @@ class ReviewController extends Controller
 
         $user = auth()->user();
         $farmer = $user->farmerProfile;
+        abort_unless($farmer !== null, 403);
 
         // Verify ownership
         if ($transaction->farmer_id !== $farmer->id) {

@@ -1,6 +1,6 @@
 import { Head, usePage, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import { Leaf, Star, Send, ArrowLeft } from 'lucide-react';
+import { Star, Send, ArrowLeft } from 'lucide-react';
 
 interface Transaction {
     id: number;

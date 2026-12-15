@@ -97,26 +97,26 @@
 
     /* Muted */
     --muted: oklch(0.96 0.01 145);
-    --muted-foreground: oklch(0.50 0.02 60);
+    --muted-foreground: oklch(0.5 0.02 60);
 
     /* Accent - Gold */
-    --accent: oklch(0.90 0.12 85);
+    --accent: oklch(0.9 0.12 85);
     --accent-foreground: oklch(0.25 0.05 55);
 
     /* Destructive */
-    --destructive: oklch(0.55 0.20 25);
+    --destructive: oklch(0.55 0.2 25);
     --destructive-foreground: oklch(0.99 0 0);
 
     /* Border & Input */
-    --border: oklch(0.90 0.01 145);
+    --border: oklch(0.9 0.01 145);
     --input: oklch(0.92 0.01 145);
     --ring: oklch(0.52 0.18 145);
 
     /* Chart Colors */
     --chart-1: oklch(0.52 0.18 145);
     --chart-2: oklch(0.45 0.15 75);
-    --chart-3: oklch(0.60 0.12 145);
-    --chart-4: oklch(0.70 0.10 85);
+    --chart-3: oklch(0.6 0.12 145);
+    --chart-4: oklch(0.7 0.1 85);
     --chart-5: oklch(0.35 0.08 55);
 
     /* Sidebar */
@@ -130,14 +130,14 @@
     --sidebar-ring: oklch(0.52 0.18 145);
 
     /* TANI TECH Brand Colors */
-    --tani-green: oklch(0.52 0.18 145);        /* #16a34a - Primary Green */
-    --tani-green-dark: oklch(0.42 0.16 145);   /* #15803d - Dark Green */
-    --tani-green-light: oklch(0.72 0.12 145);  /* #86efac - Light Green */
-    --tani-earth: oklch(0.35 0.05 55);         /* #78350f - Earth Brown */
-    --tani-earth-light: oklch(0.75 0.04 55);   /* #d4a574 - Light Earth */
-    --tani-gold: oklch(0.75 0.14 85);          /* #eab308 - Gold Accent */
-    --tani-gold-light: oklch(0.90 0.08 85);    /* #fef08a - Light Gold */
-    --tani-brown: oklch(0.30 0.04 45);          /* #5c4033 - Dark Brown */
+    --tani-green: oklch(0.52 0.18 145); /* #16a34a - Primary Green */
+    --tani-green-dark: oklch(0.42 0.16 145); /* #15803d - Dark Green */
+    --tani-green-light: oklch(0.72 0.12 145); /* #86efac - Light Green */
+    --tani-earth: oklch(0.35 0.05 55); /* #78350f - Earth Brown */
+    --tani-earth-light: oklch(0.75 0.04 55); /* #d4a574 - Light Earth */
+    --tani-gold: oklch(0.75 0.14 85); /* #eab308 - Gold Accent */
+    --tani-gold-light: oklch(0.9 0.08 85); /* #fef08a - Light Gold */
+    --tani-brown: oklch(0.3 0.04 45); /* #5c4033 - Dark Brown */
 
     --radius: 0.625rem;
 }
@@ -162,18 +162,18 @@
 
     /* Secondary */
     --secondary: oklch(0.25 0.015 145);
-    --secondary-foreground: oklch(0.90 0.005 145);
+    --secondary-foreground: oklch(0.9 0.005 145);
 
     /* Muted */
     --muted: oklch(0.25 0.015 145);
     --muted-foreground: oklch(0.65 0.02 145);
 
     /* Accent - Gold */
-    --accent: oklch(0.70 0.12 85);
+    --accent: oklch(0.7 0.12 85);
     --accent-foreground: oklch(0.15 0.05 55);
 
     /* Destructive */
-    --destructive: oklch(0.60 0.18 25);
+    --destructive: oklch(0.6 0.18 25);
     --destructive-foreground: oklch(0.98 0 0);
 
     /* Border & Input */
@@ -183,9 +183,9 @@
 
     /* Chart Colors */
     --chart-1: oklch(0.65 0.18 145);
-    --chart-2: oklch(0.60 0.12 75);
-    --chart-3: oklch(0.70 0.12 145);
-    --chart-4: oklch(0.75 0.10 85);
+    --chart-2: oklch(0.6 0.12 75);
+    --chart-3: oklch(0.7 0.12 145);
+    --chart-4: oklch(0.75 0.1 85);
     --chart-5: oklch(0.55 0.08 55);
 
     /* Sidebar */
@@ -194,19 +194,19 @@
     --sidebar-primary: oklch(0.65 0.18 145);
     --sidebar-primary-foreground: oklch(0.15 0.02 145);
     --sidebar-accent: oklch(0.22 0.015 145);
-    --sidebar-accent-foreground: oklch(0.90 0.005 145);
+    --sidebar-accent-foreground: oklch(0.9 0.005 145);
     --sidebar-border: oklch(0.28 0.015 145);
     --sidebar-ring: oklch(0.65 0.18 145);
 
     /* TANI TECH Brand Colors - Dark Mode */
-    --tani-green: oklch(0.65 0.18 145);        /* #4ade80 - Bright Green */
-    --tani-green-dark: oklch(0.52 0.16 145);   /* #22c55e - Green */
-    --tani-green-light: oklch(0.80 0.10 145);  /* #bbf7d0 - Light Green */
-    --tani-earth: oklch(0.55 0.05 55);         /* #a16207 - Earth */
-    --tani-earth-light: oklch(0.75 0.04 55);   /* #d4a574 - Light Earth */
-    --tani-gold: oklch(0.80 0.14 85);          /* #facc15 - Gold */
-    --tani-gold-light: oklch(0.92 0.06 85);   /* #fef9c3 - Light Gold */
-    --tani-brown: oklch(0.50 0.04 45);         /* #8b6914 - Brown */
+    --tani-green: oklch(0.65 0.18 145); /* #4ade80 - Bright Green */
+    --tani-green-dark: oklch(0.52 0.16 145); /* #22c55e - Green */
+    --tani-green-light: oklch(0.8 0.1 145); /* #bbf7d0 - Light Green */
+    --tani-earth: oklch(0.55 0.05 55); /* #a16207 - Earth */
+    --tani-earth-light: oklch(0.75 0.04 55); /* #d4a574 - Light Earth */
+    --tani-gold: oklch(0.8 0.14 85); /* #facc15 - Gold */
+    --tani-gold-light: oklch(0.92 0.06 85); /* #fef9c3 - Light Gold */
+    --tani-brown: oklch(0.5 0.04 45); /* #8b6914 - Brown */
 }
 
 @layer base {
@@ -255,10 +255,18 @@
 
     /* Gradient utilities */
     .bg-tani-gradient {
-        background: linear-gradient(135deg, var(--tani-green) 0%, var(--tani-green-dark) 100%);
+        background: linear-gradient(
+            135deg,
+            var(--tani-green) 0%,
+            var(--tani-green-dark) 100%
+        );
     }
 
     .bg-earth-gradient {
-        background: linear-gradient(135deg, var(--tani-earth) 0%, var(--tani-brown) 100%);
+        background: linear-gradient(
+            135deg,
+            var(--tani-earth) 0%,
+            var(--tani-brown) 100%
+        );
     }
 }

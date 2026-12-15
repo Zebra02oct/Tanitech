@@ -2,11 +2,11 @@
 
 namespace App\Notifications;
 
+use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use App\Models\Transaction;
 
 class TransactionRejectedNotification extends Notification
 {
@@ -24,6 +24,8 @@ class TransactionRejectedNotification extends Notification
 
     /**
      * Get the notification's delivery channels.
+     *
+     * @return list<string>
      */
     public function via(object $notifiable): array
     {
@@ -41,7 +43,7 @@ class TransactionRejectedNotification extends Notification
 
         return (new MailMessage)
             ->subject('Transaksi Ditolak - TANI TECH')
-            ->greeting("Halo {$notifiable->name},")
+            ->greeting('Halo '.($notifiable instanceof User ? $notifiable->name : 'pengguna').',')
             ->line("Transaksi dengan {$farmerName} telah ditolak.")
             ->line("Komoditas: {$commodityName}")
             ->line("Jumlah: {$this->transaction->quantity} kg")
@@ -52,6 +54,8 @@ class TransactionRejectedNotification extends Notification
 
     /**
      * Get the database representation of the notification.
+     *
+     * @return array<string, mixed>
      */
     public function toDatabase(object $notifiable): array
     {
@@ -72,6 +76,8 @@ class TransactionRejectedNotification extends Notification
 
     /**
      * Get the array representation of the notification.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array
     {

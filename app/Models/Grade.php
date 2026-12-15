@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Grade extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
 
     protected $fillable = [
@@ -58,7 +60,7 @@ class Grade extends Model
     /**
      * Get the current price if not expired.
      */
-    public function getCurrentPriceAttribute()
+    public function getCurrentPriceAttribute(): ?Price
     {
         $price = $this->latestPrice;
 

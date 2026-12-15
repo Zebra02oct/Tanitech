@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, Package, Calendar, AlertCircle } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { X, Calendar, AlertCircle } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -27,11 +27,12 @@ export default function ReportTransactionModal({
     commodities,
     recentBuyers = [],
 }: ReportTransactionModalProps) {
+    const submission = useRef<{ key: string; payload: string } | null>(null);
     const [buyerId, setBuyerId] = useState<string>('');
     const [commodityId, setCommodityId] = useState<string>('');
     const [quantity, setQuantity] = useState<string>('');
     const [transactionDate, setTransactionDate] = useState<string>(
-        new Date().toISOString().split('T')[0]
+        new Date().toISOString().split('T')[0],
     );
     const [notes, setNotes] = useState<string>('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,7 +43,25 @@ export default function ReportTransactionModal({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!buyerId || !commodityId || !quantity) return;
+        if (isSubmitting || !buyerId || !commodityId || !quantity) return;
+
+        const data = {
+            buyer_id: buyerId,
+            commodity_id: commodityId,
+            quantity,
+            transaction_date: transactionDate,
+            notes,
+        };
+        const payload = JSON.stringify(data);
+        if (submission.current?.payload !== payload) {
+            submission.current = {
+                key: Array.from(
+                    crypto.getRandomValues(new Uint8Array(16)),
+                    (byte) => byte.toString(16).padStart(2, '0'),
+                ).join(''),
+                payload,
+            };
+        }
 
         setIsSubmitting(true);
         setError(null);
@@ -50,15 +69,12 @@ export default function ReportTransactionModal({
         router.post(
             '/farmer/transactions',
             {
-                buyer_id: buyerId,
-                commodity_id: commodityId,
-                quantity: quantity,
-                transaction_date: transactionDate,
-                notes: notes,
+                ...data,
+                submission_key: submission.current.key,
             },
             {
                 onSuccess: () => {
-                    setIsSubmitting(false);
+                    submission.current = null;
                     onClose();
                     // Reset form
                     setBuyerId('');
@@ -68,56 +84,59 @@ export default function ReportTransactionModal({
                     setNotes('');
                 },
                 onError: (errors) => {
-                    setIsSubmitting(false);
                     const firstError = Object.values(errors)[0];
-                    setError(typeof firstError === 'string' ? firstError : 'Terjadi kesalahan. Silakan coba lagi.');
+                    setError(
+                        typeof firstError === 'string'
+                            ? firstError
+                            : 'Terjadi kesalahan. Silakan coba lagi.',
+                    );
                 },
-            }
+                onFinish: () => setIsSubmitting(false),
+            },
         );
     };
 
     return (
         <>
             {/* Backdrop */}
-            <div
-                className="fixed inset-0 bg-black/50 z-50"
-                onClick={onClose}
-            />
+            <div className="fixed inset-0 z-50 bg-black/50" onClick={onClose} />
 
             {/* Modal */}
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div
-                    className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+                    className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between p-6 border-b">
+                    <div className="flex items-center justify-between border-b p-6">
                         <div>
-                            <h2 className="text-lg font-bold">Laporkan Transaksi</h2>
-                            <p className="text-sm text-muted-foreground">
+                            <h2 className="text-lg font-bold">
+                                Laporkan Transaksi
+                            </h2>
+                            <p className="text-muted-foreground text-sm">
                                 Laporkan transaksi yang sudah Anda lakukan
                             </p>
                         </div>
                         <button
                             onClick={onClose}
-                            className="p-2 hover:bg-muted rounded-lg transition-colors"
+                            className="hover:bg-muted rounded-lg p-2 transition-colors"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="h-5 w-5" />
                         </button>
                     </div>
 
                     {/* Form */}
-                    <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-4 p-6">
                         {/* Buyer Selection */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Pembeli *
                             </label>
                             {recentBuyers.length > 0 ? (
                                 <select
                                     value={buyerId}
                                     onChange={(e) => setBuyerId(e.target.value)}
-                                    className="w-full px-4 py-2.5 rounded-lg border bg-background"
+                                    className="bg-background w-full rounded-lg border px-4 py-2.5"
                                     required
                                 >
                                     <option value="">Pilih Pembeli</option>
@@ -132,7 +151,7 @@ export default function ReportTransactionModal({
                                     type="text"
                                     value={buyerId}
                                     onChange={(e) => setBuyerId(e.target.value)}
-                                    className="w-full px-4 py-2.5 rounded-lg border bg-background"
+                                    className="bg-background w-full rounded-lg border px-4 py-2.5"
                                     placeholder="Nama pembeli"
                                     required
                                 />
@@ -141,13 +160,13 @@ export default function ReportTransactionModal({
 
                         {/* Commodity Selection */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Komoditas *
                             </label>
                             <select
                                 value={commodityId}
                                 onChange={(e) => setCommodityId(e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-lg border bg-background"
+                                className="bg-background w-full rounded-lg border px-4 py-2.5"
                                 required
                             >
                                 <option value="">Pilih Komoditas</option>
@@ -162,37 +181,49 @@ export default function ReportTransactionModal({
                         {/* Quantity & Date */}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium mb-2">
+                                <label className="mb-2 block text-sm font-medium">
                                     Jumlah *
                                 </label>
                                 <div className="relative">
                                     <input
                                         type="number"
                                         value={quantity}
-                                        onChange={(e) => setQuantity(e.target.value)}
-                                        className="w-full px-4 py-2.5 rounded-lg border bg-background pr-12"
+                                        onChange={(e) =>
+                                            setQuantity(e.target.value)
+                                        }
+                                        className="bg-background w-full rounded-lg border px-4 py-2.5 pr-12"
                                         placeholder="0"
                                         min="1"
                                         required
                                     />
-                                    {commodities.find((c) => c.id.toString() === commodityId) && (
-                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                                            {commodities.find((c) => c.id.toString() === commodityId)?.unit}
+                                    {commodities.find(
+                                        (c) => c.id.toString() === commodityId,
+                                    ) && (
+                                        <span className="text-muted-foreground absolute top-1/2 right-4 -translate-y-1/2 text-sm">
+                                            {
+                                                commodities.find(
+                                                    (c) =>
+                                                        c.id.toString() ===
+                                                        commodityId,
+                                                )?.unit
+                                            }
                                         </span>
                                     )}
                                 </div>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-2">
+                                <label className="mb-2 block text-sm font-medium">
                                     Tanggal *
                                 </label>
                                 <div className="relative">
-                                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                    <Calendar className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                                     <input
                                         type="date"
                                         value={transactionDate}
-                                        onChange={(e) => setTransactionDate(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-2.5 rounded-lg border bg-background"
+                                        onChange={(e) =>
+                                            setTransactionDate(e.target.value)
+                                        }
+                                        className="bg-background w-full rounded-lg border py-2.5 pr-4 pl-10"
                                         required
                                     />
                                 </div>
@@ -201,13 +232,13 @@ export default function ReportTransactionModal({
 
                         {/* Notes */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Catatan (Opsional)
                             </label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-lg border bg-background resize-none"
+                                className="bg-background w-full resize-none rounded-lg border px-4 py-2.5"
                                 rows={3}
                                 placeholder="Tambahkan catatan tentang transaksi..."
                             />
@@ -215,16 +246,18 @@ export default function ReportTransactionModal({
 
                         {/* Error Message */}
                         {error && (
-                            <div className="p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2">
-                                <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3">
+                                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-red-500" />
                                 <p className="text-sm text-red-700">{error}</p>
                             </div>
                         )}
 
                         {/* Info Box */}
-                        <div className="p-4 rounded-lg bg-yellow-50 border border-yellow-200">
+                        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
                             <p className="text-sm text-yellow-800">
-                                <strong>Catatan:</strong> Transaksi akan menunggu konfirmasi dari pembeli sebelum dianggap terverifikasi.
+                                <strong>Catatan:</strong> Transaksi akan
+                                menunggu konfirmasi dari pembeli sebelum
+                                dianggap terverifikasi.
                             </p>
                         </div>
 
@@ -234,18 +267,23 @@ export default function ReportTransactionModal({
                                 type="button"
                                 onClick={onClose}
                                 disabled={isSubmitting}
-                                className="flex-1 px-4 py-2.5 rounded-lg border hover:bg-muted transition-colors disabled:opacity-50"
+                                className="hover:bg-muted flex-1 rounded-lg border px-4 py-2.5 transition-colors disabled:opacity-50"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
-                                disabled={!buyerId || !commodityId || !quantity || isSubmitting}
-                                className="flex-1 px-4 py-2.5 rounded-lg bg-tani-green text-white font-medium hover:bg-tani-green/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                                disabled={
+                                    !buyerId ||
+                                    !commodityId ||
+                                    !quantity ||
+                                    isSubmitting
+                                }
+                                className="bg-tani-green hover:bg-tani-green/90 flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <Spinner className="w-4 h-4 text-white" />
+                                        <Spinner className="h-4 w-4 text-white" />
                                         Mengirim...
                                     </>
                                 ) : (

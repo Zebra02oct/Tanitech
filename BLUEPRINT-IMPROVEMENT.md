@@ -33,13 +33,19 @@ Targetnya MVP yang dapat dipasang ulang dan dipakai dari registrasi sampai revie
 
 ### Bukti verifikasi lokal
 
-| Pemeriksaan | Hasil |
-| --- | --- |
-| PHPUnit | 54 dari 54 lulus pada SQLite dan MySQL 8.0.30 terisolasi |
-| Migrasi | Instalasi baru dan upgrade dengan data uji lulus pada MySQL |
-| Frontend | Instalasi bersih npm, TypeScript, dan build lulus |
-| PHPStan | Temuan turun dari 225 menjadi 93. Gate masih gagal |
-| Format | Gate frontend masih menemukan 26 file |
-| Dependensi | Patch Composer menurunkan advisori runtime dari 41 menjadi 4. Audit npm masih menemukan 6 advisori, termasuk 2 kritis |
+| Pemeriksaan | Hasil                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------- |
+| PHPUnit     | 54 dari 54 lulus pada SQLite dan MySQL 8.0.30 terisolasi                                                              |
+| Migrasi     | Instalasi baru dan upgrade dengan data uji lulus pada MySQL                                                           |
+| Frontend    | Instalasi bersih npm, TypeScript, dan build lulus                                                                     |
+| PHPStan     | Temuan turun dari 225 menjadi 93. Gate masih gagal                                                                    |
+| Format      | Gate frontend masih menemukan 26 file                                                                                 |
+| Dependensi  | Patch Composer menurunkan advisori runtime dari 41 menjadi 4. Audit npm masih menemukan 6 advisori, termasuk 2 kritis |
 
 Pembaruan npm otomatis terhambat galat resolver. Lockfile untuk instalasi bersih sudah diperbaiki. Selesaikan advisori yang tersisa dan jalankan kembali seluruh gate sebelum pilot.
+
+## Progres SEC-01
+
+SEC-01 menutup advisori Composer dan npm pada lockfile yang diaudit, serta menurunkan PHPStan level 7 dari 93 temuan menjadi nol. Operasi konfirmasi dan moderasi sekarang mengikat status dengan audit log di transaksi database yang sama. Pengiriman ulang formulir transaksi memakai kunci idempotensi per petani. Perubahan ini mempertahankan tahapan bisnis transaksi dan kebijakan visibilitas buyer yang sudah ditetapkan.
+
+Verifikasi mencakup SQLite, MySQL 8.0.30, rollback migrasi terbaru, dan konkurensi dua proses MySQL. Job MySQL pada commit baseline sudah terverifikasi lulus di GitHub, sedangkan CI atas perubahan SEC-01 menunggu pengajuan commit sesuai proses review. Hasil, keputusan produk yang terbuka, dan checklist kesiapan tercatat di [Laporan Misi SEC-01](LAPORAN-MISI-SEC-01.md).

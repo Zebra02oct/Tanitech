@@ -32,9 +32,26 @@ export default function PricesIndex() {
     const { commodities } = usePage<PageProps>().props;
 
     const getPriceStatus = (days: number) => {
-        if (days > 30) return { status: 'expired', label: 'Kedaluwarsa', icon: AlertTriangle, color: 'text-red-600 bg-red-50' };
-        if (days > 25) return { status: 'stale', label: 'Perlu konfirmasi', icon: Clock, color: 'text-yellow-600 bg-yellow-50' };
-        return { status: 'active', label: 'Aktif', icon: CheckCircle, color: 'text-green-600 bg-green-50' };
+        if (days > 30)
+            return {
+                status: 'expired',
+                label: 'Kedaluwarsa',
+                icon: AlertTriangle,
+                color: 'text-red-600 bg-red-50',
+            };
+        if (days > 25)
+            return {
+                status: 'stale',
+                label: 'Perlu konfirmasi',
+                icon: Clock,
+                color: 'text-yellow-600 bg-yellow-50',
+            };
+        return {
+            status: 'active',
+            label: 'Aktif',
+            icon: CheckCircle,
+            color: 'text-green-600 bg-green-50',
+        };
     };
 
     const formatDaysSince = (days: number) => {
@@ -47,17 +64,22 @@ export default function PricesIndex() {
         <>
             <Head title="Update Harga - TANI TECH" />
 
-            <div className="min-h-screen bg-background">
+            <div className="bg-background min-h-screen">
                 <header className="border-b bg-white dark:bg-zinc-900">
                     <div className="container mx-auto px-4 py-4">
                         <div className="flex items-center justify-between">
                             <Link href="/" className="flex items-center gap-2">
-                                <div className="w-10 h-10 rounded-xl bg-tani-green flex items-center justify-center">
-                                    <Scale className="w-6 h-6 text-white" />
+                                <div className="bg-tani-green flex h-10 w-10 items-center justify-center rounded-xl">
+                                    <Scale className="h-6 w-6 text-white" />
                                 </div>
-                                <span className="text-xl font-bold text-tani-green">TANI TECH</span>
+                                <span className="text-tani-green text-xl font-bold">
+                                    TANI TECH
+                                </span>
                             </Link>
-                            <Link href="/buyer/dashboard" className="text-sm text-muted-foreground">
+                            <Link
+                                href="/buyer/dashboard"
+                                className="text-muted-foreground text-sm"
+                            >
                                 Kembali
                             </Link>
                         </div>
@@ -67,27 +89,40 @@ export default function PricesIndex() {
                 <div className="container mx-auto px-4 py-8">
                     <div className="mb-8">
                         <h1 className="text-2xl font-bold">Update Harga</h1>
-                        <p className="text-muted-foreground">Perbarui harga komoditas Anda</p>
+                        <p className="text-muted-foreground">
+                            Perbarui harga komoditas Anda
+                        </p>
                     </div>
 
                     {/* Info Banner */}
-                    <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4">
                         <p className="text-sm text-blue-800">
-                            <strong>Tip:</strong> Harga yang tidak dikonfirmasi lebih dari 30 hari akan ditandai sebagai kedaluwarsa dan tidak akan ditampilkan kepada petani sebagai harga aktif.
+                            <strong>Tip:</strong> Harga yang tidak dikonfirmasi
+                            lebih dari 30 hari akan ditandai sebagai kedaluwarsa
+                            dan tidak akan ditampilkan kepada petani sebagai
+                            harga aktif.
                         </p>
                     </div>
 
                     <div className="space-y-6">
                         {commodities.map((bc) => (
-                            <div key={bc.id} className="bg-white rounded-xl border dark:bg-zinc-800">
-                                <div className="p-6 border-b">
-                                    <h2 className="font-semibold text-lg">{bc.commodity.name}</h2>
+                            <div
+                                key={bc.id}
+                                className="rounded-xl border bg-white dark:bg-zinc-800"
+                            >
+                                <div className="border-b p-6">
+                                    <h2 className="text-lg font-semibold">
+                                        {bc.commodity.name}
+                                    </h2>
                                 </div>
                                 <div className="p-6">
-                                    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                         {bc.grades.map((grade) => {
-                                            const days = grade.latest_price?.days_since_confirm || 0;
-                                            const priceStatus = getPriceStatus(days);
+                                            const days =
+                                                grade.latest_price
+                                                    ?.days_since_confirm || 0;
+                                            const priceStatus =
+                                                getPriceStatus(days);
                                             const StatusIcon = priceStatus.icon;
 
                                             return (
@@ -95,23 +130,48 @@ export default function PricesIndex() {
                                                     key={grade.id}
                                                     action={`/buyer/prices/${grade.id}`}
                                                     method="post"
-                                                    className={`p-4 rounded-lg border ${
-                                                        priceStatus.status === 'expired' ? 'border-red-300 bg-red-50/30' :
-                                                        priceStatus.status === 'stale' ? 'border-yellow-300 bg-yellow-50/30' :
-                                                        'border-gray-200'
+                                                    className={`rounded-lg border p-4 ${
+                                                        priceStatus.status ===
+                                                        'expired'
+                                                            ? 'border-red-300 bg-red-50/30'
+                                                            : priceStatus.status ===
+                                                                'stale'
+                                                              ? 'border-yellow-300 bg-yellow-50/30'
+                                                              : 'border-gray-200'
                                                     }`}
                                                 >
-                                                    <input type="hidden" name="_method" value="PUT" />
+                                                    <input
+                                                        type="hidden"
+                                                        name="_method"
+                                                        value="PUT"
+                                                    />
                                                     <div className="mb-3">
-                                                        <span className="font-medium">{grade.name}</span>
+                                                        <span className="font-medium">
+                                                            {grade.name}
+                                                        </span>
                                                         {grade.latest_price && (
                                                             <>
-                                                                <div className="text-xs text-muted-foreground">
-                                                                    Terakhir: Rp {grade.latest_price.price.toLocaleString('id-ID')}/{grade.latest_price.unit}
+                                                                <div className="text-muted-foreground text-xs">
+                                                                    Terakhir: Rp{' '}
+                                                                    {grade.latest_price.price.toLocaleString(
+                                                                        'id-ID',
+                                                                    )}
+                                                                    /
+                                                                    {
+                                                                        grade
+                                                                            .latest_price
+                                                                            .unit
+                                                                    }
                                                                 </div>
-                                                                <div className={`mt-1 flex items-center gap-1 text-xs ${priceStatus.color}`}>
-                                                                    <StatusIcon className="w-3 h-3" />
-                                                                    <span>{formatDaysSince(days)}</span>
+                                                                <div
+                                                                    className={`mt-1 flex items-center gap-1 text-xs ${priceStatus.color}`}
+                                                                >
+                                                                    <StatusIcon className="h-3 w-3" />
+                                                                    <span>
+                                                                        {formatDaysSince(
+                                                                            days,
+                                                                        )}
+                                                                    </span>
                                                                 </div>
                                                             </>
                                                         )}
@@ -120,26 +180,32 @@ export default function PricesIndex() {
                                                         <input
                                                             type="number"
                                                             name="price"
-                                                            defaultValue={grade.latest_price?.price || ''}
+                                                            defaultValue={
+                                                                grade
+                                                                    .latest_price
+                                                                    ?.price ||
+                                                                ''
+                                                            }
                                                             placeholder="Harga baru"
-                                                            className="flex-1 px-3 py-2 rounded-lg border bg-background text-sm"
+                                                            className="bg-background flex-1 rounded-lg border px-3 py-2 text-sm"
                                                             min="0"
                                                             required
                                                         />
                                                         <button
                                                             type="submit"
-                                                            className="px-4 py-2 rounded-lg bg-tani-green text-white text-sm font-medium hover:bg-tani-green/90"
+                                                            className="bg-tani-green hover:bg-tani-green/90 rounded-lg px-4 py-2 text-sm font-medium text-white"
                                                         >
-                                                            <Save className="w-4 h-4" />
+                                                            <Save className="h-4 w-4" />
                                                         </button>
                                                     </div>
-                                                    {priceStatus.status !== 'active' && (
-                                                        <div className="mt-2 text-xs text-yellow-700 flex items-center gap-1">
-                                                            <AlertTriangle className="w-3 h-3" />
-                                                            {priceStatus.status === 'expired'
+                                                    {priceStatus.status !==
+                                                        'active' && (
+                                                        <div className="mt-2 flex items-center gap-1 text-xs text-yellow-700">
+                                                            <AlertTriangle className="h-3 w-3" />
+                                                            {priceStatus.status ===
+                                                            'expired'
                                                                 ? 'Harga kedaluwarsa - perlu diperbarui'
-                                                                : 'Harga perlu dikonfirmasi'
-                                                            }
+                                                                : 'Harga perlu dikonfirmasi'}
                                                         </div>
                                                     )}
                                                 </form>
@@ -151,9 +217,10 @@ export default function PricesIndex() {
                         ))}
 
                         {commodities.length === 0 && (
-                            <div className="bg-white rounded-xl border p-12 text-center dark:bg-zinc-800">
+                            <div className="rounded-xl border bg-white p-12 text-center dark:bg-zinc-800">
                                 <p className="text-muted-foreground mb-4">
-                                    Belum ada komoditas aktif. Tambahkan komoditas terlebih dahulu.
+                                    Belum ada komoditas aktif. Tambahkan
+                                    komoditas terlebih dahulu.
                                 </p>
                                 <Link
                                     href="/buyer/commodities"

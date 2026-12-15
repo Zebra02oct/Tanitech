@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log;
 
 class AuditLogService
 {
@@ -19,6 +19,8 @@ class AuditLogService
 
     /**
      * Log an update action with changed values only.
+     *
+     * @param  array<string, mixed>  $oldValues
      */
     public static function logUpdate(User $user, Model $model, array $oldValues, ?string $description = null): void
     {
@@ -60,9 +62,9 @@ class AuditLogService
     /**
      * Log a confirmation action (transaction confirmed).
      */
-    public static function logConfirm(User $user, Model $model, ?string $description = null): void
+    public static function logConfirm(User $user, Model $model, string $description, DateTimeInterface $confirmedAt): void
     {
-        self::log(AuditLog::ACTION_CONFIRM, $user, $model, [], ['confirmed_at' => now()], $description);
+        self::log(AuditLog::ACTION_CONFIRM, $user, $model, [], ['confirmed_at' => $confirmedAt], $description);
     }
 
     /**
@@ -82,7 +84,8 @@ class AuditLogService
     }
 
     /**
-     * Create the audit log entry.
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
      */
     protected static function log(
         string $action,
@@ -92,26 +95,17 @@ class AuditLogService
         array $newValues,
         ?string $description = null
     ): void {
-        try {
-            AuditLog::create([
-                'user_id' => $user->id,
-                'action' => $action,
-                'model_type' => $model ? get_class($model) : null,
-                'model_id' => $model?->getKey(),
-                'old_values' => !empty($oldValues) ? $oldValues : null,
-                'new_values' => !empty($newValues) ? $newValues : null,
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-                'description' => $description,
-                'created_at' => now(),
-            ]);
-        } catch (\Exception $e) {
-            // Don't let audit logging break the application
-            Log::error('Failed to create audit log: ' . $e->getMessage(), [
-                'action' => $action,
-                'user_id' => $user->id,
-                'model' => $model ? get_class($model) : null,
-            ]);
-        }
+        AuditLog::create([
+            'user_id' => $user->id,
+            'action' => $action,
+            'model_type' => $model ? get_class($model) : null,
+            'model_id' => $model?->getKey(),
+            'old_values' => ! empty($oldValues) ? $oldValues : null,
+            'new_values' => ! empty($newValues) ? $newValues : null,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'description' => $description,
+            'created_at' => now(),
+        ]);
     }
 }

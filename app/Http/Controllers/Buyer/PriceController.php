@@ -18,18 +18,20 @@ class PriceController extends Controller
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         $commodities = $buyer->buyerCommodities()
             ->with(['commodity', 'grades.latestPrice'])
             ->where('is_active', true)
             ->get()
+            ->toBase()
             ->map(function ($bc) {
                 return [
                     'id' => $bc->id,
                     'commodity' => [
                         'name' => $bc->commodity->name,
                     ],
-                    'grades' => $bc->grades->map(function ($grade) {
+                    'grades' => $bc->grades->toBase()->map(function ($grade) {
                         $latestPrice = $grade->latestPrice;
                         $daysSinceConfirm = $latestPrice
                             ? $latestPrice->confirmed_at->diffInDays(now())
@@ -61,12 +63,13 @@ class PriceController extends Controller
     public function update(Request $request, Grade $grade): RedirectResponse
     {
         $request->validate([
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:0|max:9999999999.99',
         ]);
 
         // Verify grade belongs to this buyer
         $user = auth()->user();
         $buyer = $user->buyerProfile;
+        abort_unless($buyer !== null, 403);
 
         if ($grade->buyerCommodity->buyer_profile_id !== $buyer->id) {
             abort(403);

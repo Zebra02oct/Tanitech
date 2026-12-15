@@ -5,21 +5,22 @@ namespace App\Http\Controllers\Farmer;
 use App\Http\Controllers\Controller;
 use App\Models\Favorite;
 use App\Models\Transaction;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
     /**
      * Display the farmer dashboard.
      */
-    public function index()
+    public function index(): Response|RedirectResponse
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
 
-        if (!$farmer) {
-            return redirect()->route('profile.setup');
+        if (! $farmer) {
+            return redirect()->route('profile.edit')->with('error', 'Profil petani belum tersedia.');
         }
 
         // Stats
@@ -43,7 +44,7 @@ class DashboardController extends Controller
 
         // Recent transactions
         $recentTransactions = Transaction::where('farmer_id', $farmer->id)
-            ->with(['buyer', 'commodity', 'review'])
+            ->with(['buyer:id,business_name', 'commodity', 'review'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
@@ -65,7 +66,7 @@ class DashboardController extends Controller
         // Top buyers by transaction count
         $topBuyers = Transaction::where('farmer_id', $farmer->id)
             ->where('status', 'confirmed')
-            ->with('buyer')
+            ->with('buyer:id,business_name')
             ->get()
             ->groupBy('buyer_id')
             ->map(function ($items) {

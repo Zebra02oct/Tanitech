@@ -7,6 +7,7 @@ use App\Models\BuyerProfile;
 use App\Services\AuditLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -43,46 +44,49 @@ class VerificationController extends Controller
             'admin_note' => 'nullable|string|max:1000',
         ]);
 
-        $admin = auth()->user();
+        return DB::transaction(function () use ($request, $buyer): RedirectResponse {
+            $buyer = BuyerProfile::query()->whereKey($buyer->getKey())->lockForUpdate()->firstOrFail();
+            $admin = auth()->user();
 
-        $updateData = [
-            'verification_status' => $request->status,
-            'verified_at' => null,
-            'verified_by' => null,
-        ];
+            $updateData = [
+                'verification_status' => $request->status,
+                'verified_at' => null,
+                'verified_by' => null,
+            ];
 
-        if ($request->status === 'approved') {
-            $updateData['verified_at'] = now();
-            $updateData['verified_by'] = auth()->id();
-            $updateData['is_active'] = $buyer->suspension_status === BuyerProfile::SUSPENSION_ACTIVE;
-        }
+            if ($request->status === 'approved') {
+                $updateData['verified_at'] = now();
+                $updateData['verified_by'] = auth()->id();
+                $updateData['is_active'] = $buyer->suspension_status === BuyerProfile::SUSPENSION_ACTIVE;
+            }
 
-        if ($request->status === 'rejected') {
-            $updateData['is_active'] = false;
-        }
+            if ($request->status === 'rejected') {
+                $updateData['is_active'] = false;
+            }
 
-        $buyer->forceFill($updateData)->save();
+            $buyer->forceFill($updateData)->save();
 
-        // Log the verification action
-        $actionDescriptions = [
-            'approved' => "Admin approved buyer verification for {$buyer->business_name}",
-            'revision' => "Admin requested revision for {$buyer->business_name}",
-            'rejected' => "Admin rejected buyer verification for {$buyer->business_name}",
-        ];
+            // Log the verification action
+            $actionDescriptions = [
+                'approved' => "Admin approved buyer verification for {$buyer->business_name}",
+                'revision' => "Admin requested revision for {$buyer->business_name}",
+                'rejected' => "Admin rejected buyer verification for {$buyer->business_name}",
+            ];
 
-        $description = $actionDescriptions[$request->status];
+            $description = $actionDescriptions[$request->status];
 
-        if ($request->filled('admin_note')) {
-            $description .= ' — '.$request->string('admin_note');
-        }
+            if ($request->filled('admin_note')) {
+                $description .= ' — '.$request->string('admin_note');
+            }
 
-        AuditLogService::logAction(
-            $admin,
-            $request->status,
-            $buyer,
-            $description,
-        );
+            AuditLogService::logAction(
+                $admin,
+                $request->status,
+                $buyer,
+                $description,
+            );
 
-        return back()->with('success', 'Status verifikasi berhasil diperbarui.');
+            return back()->with('success', 'Status verifikasi berhasil diperbarui.');
+        });
     }
 }

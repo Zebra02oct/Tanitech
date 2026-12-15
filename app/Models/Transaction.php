@@ -17,6 +17,7 @@ class Transaction extends Model
         'commodity_id',
         'quantity',
         'transaction_date',
+        'notes',
         'status',
         'reported_at',
         'confirmed_at',
@@ -35,12 +36,17 @@ class Transaction extends Model
      * Status constants.
      */
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_CONFIRMED = 'confirmed';
+
     public const STATUS_REJECTED = 'rejected';
+
     public const STATUS_WITHDRAWN = 'withdrawn';
 
     /**
      * Get the farmer profile.
+     *
+     * @return BelongsTo<FarmerProfile, $this>
      */
     public function farmer(): BelongsTo
     {
@@ -49,6 +55,8 @@ class Transaction extends Model
 
     /**
      * Get the buyer profile.
+     *
+     * @return BelongsTo<BuyerProfile, $this>
      */
     public function buyer(): BelongsTo
     {
@@ -57,6 +65,8 @@ class Transaction extends Model
 
     /**
      * Get the commodity.
+     *
+     * @return BelongsTo<Commodity, $this>
      */
     public function commodity(): BelongsTo
     {
@@ -65,6 +75,8 @@ class Transaction extends Model
 
     /**
      * Get the user who responded (confirmed or rejected).
+     *
+     * @return BelongsTo<User, $this>
      */
     public function responder(): BelongsTo
     {
@@ -73,6 +85,8 @@ class Transaction extends Model
 
     /**
      * Get the review.
+     *
+     * @return HasOne<Review, $this>
      */
     public function review(): HasOne
     {
@@ -92,7 +106,7 @@ class Transaction extends Model
      */
     public function canBeReviewed(): bool
     {
-        return $this->isConfirmed() && !$this->review;
+        return $this->isConfirmed() && ! $this->review;
     }
 
     /**
@@ -101,5 +115,13 @@ class Transaction extends Model
     public function isPending(): bool
     {
         return $this->status === self::STATUS_PENDING;
+    }
+
+    /** @param array<string, mixed> $changes */
+    public function transitionFromPending(array $changes): bool
+    {
+        return static::whereKey($this->getKey())
+            ->where('status', self::STATUS_PENDING)
+            ->update($changes) === 1;
     }
 }

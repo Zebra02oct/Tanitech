@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,10 +19,13 @@ class DashboardTest extends TestCase
 
     public function test_authenticated_users_can_visit_the_dashboard()
     {
+        $this->seed(RoleSeeder::class);
         $user = User::factory()->create();
+        $user->assignRole(User::ROLE_FARMER);
+        $user->farmerProfile()->create();
         $this->actingAs($user);
 
-        $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $this->get(route('dashboard'))->assertRedirect(route('farmer.dashboard'));
+        $this->get(route('farmer.dashboard'))->assertOk();
     }
 }

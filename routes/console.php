@@ -19,4 +19,8 @@ Artisan::command('inspire', function () {
 */
 
 // Check price expiry daily at 8 AM
-Schedule::command('prices:check-expiry')->dailyAt('08:00')->description('Notify buyers about expiring prices');
+Schedule::command('prices:check-expiry')
+    ->dailyAt('08:00')
+    ->timezone(config('app.business_timezone'))
+    ->withoutOverlapping()
+    ->description('Notify buyers about expiring prices');

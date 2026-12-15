@@ -2,9 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Models\FarmerProfile;
 use App\Models\BuyerProfile;
+use App\Models\FarmerProfile;
+use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -13,12 +14,16 @@ class AuthorizationTest extends TestCase
     use RefreshDatabase;
 
     protected User $farmer;
+
     protected User $buyer;
+
     protected User $admin;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed(RoleSeeder::class);
 
         // Create users with roles
         $this->admin = User::factory()->create();

@@ -6,21 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Models\Commodity;
 use App\Models\Favorite;
+use App\Models\SaleRequest;
 use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class TransactionController extends Controller
 {
     /**
      * Display the farmer's transactions.
      */
-    public function index()
+    public function index(): Response|RedirectResponse
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
 
-        if (!$farmer) {
+        if (! $farmer) {
             return redirect('/');
         }
 
@@ -32,7 +36,7 @@ class TransactionController extends Controller
         // Get all active commodities
         $commodities = Commodity::active()->orderBy('name')->get(['id', 'name', 'unit']);
 
-        // Get buyers that the farmer has favorited or transacted with
+        // Include buyers contacted through a sale request before an offline transaction.
         $recentBuyerIds = Transaction::where('farmer_id', $farmer->id)
             ->distinct()
             ->pluck('buyer_id');
@@ -40,10 +44,14 @@ class TransactionController extends Controller
         $favoriteBuyerIds = Favorite::where('farmer_id', $farmer->id)
             ->pluck('buyer_id');
 
-        $allBuyerIds = $recentBuyerIds->merge($favoriteBuyerIds)->unique();
+        $saleRequests = SaleRequest::where('farmer_id', $farmer->id);
+        $contactedBuyerIds = (clone $saleRequests)
+            ->distinct()
+            ->pluck('buyer_id');
 
-        $recentBuyers = BuyerProfile::whereIn('id', $allBuyerIds)
-            ->where('is_active', true)
+        $allBuyerIds = $recentBuyerIds->merge($favoriteBuyerIds)->merge($contactedBuyerIds)->unique();
+
+        $recentBuyers = BuyerProfile::publiclyVisible()->whereIn('id', $allBuyerIds)
             ->where('verification_status', 'approved')
             ->get(['id', 'business_name']);
 
@@ -51,33 +59,41 @@ class TransactionController extends Controller
             'transactions' => $transactions,
             'commodities' => $commodities,
             'recentBuyers' => $recentBuyers,
+            'saleRequests' => $saleRequests->with(['buyer:id,business_name', 'commodity:id,name,unit'])
+                ->latest()
+                ->limit(10)
+                ->get(['id', 'buyer_id', 'commodity_id', 'status', 'estimated_quantity', 'decline_reason']),
         ]);
     }
 
     /**
      * Store a new transaction report.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $request->validate([
             'buyer_id' => 'required|exists:buyer_profiles,id',
             'commodity_id' => 'required|exists:commodities,id',
-            'quantity' => 'required|numeric|min:1',
-            'transaction_date' => 'required|date|before_or_equal:today',
+            'quantity' => 'required|numeric|min:0.01|max:9999999999.99|decimal:0,2',
+            'transaction_date' => 'required|date|before_or_equal:'.now(config('app.business_timezone'))->toDateString(),
             'notes' => 'nullable|string|max:1000',
         ]);
 
         $user = auth()->user();
         $farmer = $user->farmerProfile;
 
-        if (!$farmer) {
+        if (! $farmer) {
             return back()->with('error', 'Silakan lengkapi profil Anda terlebih dahulu.');
         }
 
         // Check if buyer exists and is active
-        $buyer = BuyerProfile::find($request->buyer_id);
-        if (!$buyer || !$buyer->is_active) {
-            return back()->with('error', 'Pembeli tidak ditemukan atau sedang tidak aktif.');
+        $buyer = BuyerProfile::publiclyVisible()
+            ->where('verification_status', BuyerProfile::STATUS_APPROVED)
+            ->find($request->buyer_id);
+        if (! $buyer) {
+            throw ValidationException::withMessages([
+                'buyer_id' => 'Pilih pembeli aktif yang sudah terverifikasi.',
+            ]);
         }
 
         Transaction::create([
@@ -86,6 +102,7 @@ class TransactionController extends Controller
             'commodity_id' => $request->commodity_id,
             'quantity' => $request->quantity,
             'transaction_date' => $request->transaction_date,
+            'notes' => $request->notes,
             'status' => Transaction::STATUS_PENDING,
             'reported_at' => now(),
         ]);
@@ -96,7 +113,7 @@ class TransactionController extends Controller
     /**
      * Withdraw a pending transaction.
      */
-    public function withdraw(Transaction $transaction)
+    public function withdraw(Transaction $transaction): RedirectResponse
     {
         $user = auth()->user();
         $farmer = $user->farmerProfile;
@@ -105,13 +122,9 @@ class TransactionController extends Controller
             abort(403);
         }
 
-        if ($transaction->status !== Transaction::STATUS_PENDING) {
+        if (! $transaction->transitionFromPending(['status' => Transaction::STATUS_WITHDRAWN])) {
             return back()->with('error', 'Hanya transaksi pending yang dapat dibatalkan.');
         }
-
-        $transaction->update([
-            'status' => Transaction::STATUS_WITHDRAWN,
-        ]);
 
         return back()->with('success', 'Transaksi berhasil dibatalkan.');
     }

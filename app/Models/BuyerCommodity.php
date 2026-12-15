@@ -23,6 +23,8 @@ class BuyerCommodity extends Model
 
     /**
      * Get the buyer profile that owns the commodity.
+     *
+     * @return BelongsTo<BuyerProfile, $this>
      */
     public function buyerProfile(): BelongsTo
     {
@@ -31,6 +33,8 @@ class BuyerCommodity extends Model
 
     /**
      * Get the commodity.
+     *
+     * @return BelongsTo<Commodity, $this>
      */
     public function commodity(): BelongsTo
     {
@@ -39,6 +43,8 @@ class BuyerCommodity extends Model
 
     /**
      * Get the grades for this buyer commodity.
+     *
+     * @return HasMany<Grade, $this>
      */
     public function grades(): HasMany
     {

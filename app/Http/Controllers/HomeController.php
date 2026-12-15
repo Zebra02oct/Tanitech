@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Commodity;
 use App\Models\BuyerProfile;
-use Illuminate\Http\Request;
+use App\Models\Commodity;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class HomeController extends Controller
 {
     /**
      * Display the home page.
      */
-    public function index()
+    public function index(): Response
     {
         $featuredCommodities = Commodity::active()
             ->withCount('buyerCommodities')
@@ -22,7 +22,7 @@ class HomeController extends Controller
 
         $stats = [
             'commodities' => Commodity::active()->count(),
-            'buyers' => BuyerProfile::where('is_active', true)->count(),
+            'buyers' => BuyerProfile::publiclyVisible()->count(),
         ];
 
         return Inertia::render('public/home', [

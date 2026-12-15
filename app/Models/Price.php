@@ -29,6 +29,8 @@ class Price extends Model
 
     /**
      * Get the grade that owns the price.
+     *
+     * @return BelongsTo<Grade, $this>
      */
     public function grade(): BelongsTo
     {
@@ -48,7 +50,7 @@ class Price extends Model
      */
     public function getFormattedPriceAttribute(): string
     {
-        return 'Rp ' . number_format($this->price, 0, ',', '.') . '/' . $this->unit;
+        return 'Rp '.number_format($this->price, 0, ',', '.').'/'.$this->unit;
     }
 
     /**

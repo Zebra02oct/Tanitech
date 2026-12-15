@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\FarmerProfile;
 use App\Models\BuyerProfile;
 use App\Models\BuyerService;
+use App\Models\FarmerProfile;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,6 +16,10 @@ class AdminUserSeeder extends Seeder
      */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('Demo accounts can only be seeded in local and testing environments.');
+        }
+
         // Create Admin User
         $admin = User::firstOrCreate(
             ['email' => 'admin@tanitech.com'],
@@ -70,11 +74,16 @@ class AdminUserSeeder extends Seeder
                 'province' => 'Maluku',
                 'latitude' => -3.6438,
                 'longitude' => 128.2789,
-                'verification_status' => 'approved',
-                'verified_at' => now(),
-                'is_active' => true,
             ]
         );
+
+        if ($buyer->wasRecentlyCreated) {
+            $buyer->forceFill([
+                'verification_status' => BuyerProfile::STATUS_APPROVED,
+                'verified_at' => now(),
+                'verified_by' => $admin->id,
+            ])->save();
+        }
 
         BuyerService::firstOrCreate(
             ['buyer_profile_id' => $buyer->id],

@@ -29,6 +29,8 @@ class BuyerService extends Model
 
     /**
      * Get the buyer profile that owns the service.
+     *
+     * @return BelongsTo<BuyerProfile, $this>
      */
     public function buyerProfile(): BelongsTo
     {
@@ -40,11 +42,11 @@ class BuyerService extends Model
      */
     public function getFormattedMinimumQuantityAttribute(): string
     {
-        if (!$this->minimum_quantity) {
+        if (! $this->minimum_quantity) {
             return 'Tidak ada minimum';
         }
 
-        return number_format($this->minimum_quantity, 0, ',', '.') . ' kg';
+        return number_format($this->minimum_quantity, 0, ',', '.').' kg';
     }
 
     /**
@@ -52,10 +54,10 @@ class BuyerService extends Model
      */
     public function getFormattedPickupMinimumQuantityAttribute(): string
     {
-        if (!$this->pickup_minimum_quantity) {
+        if (! $this->pickup_minimum_quantity) {
             return 'Tidak ada minimum';
         }
 
-        return number_format($this->pickup_minimum_quantity, 0, ',', '.') . ' kg';
+        return number_format($this->pickup_minimum_quantity, 0, ',', '.').' kg';
     }
 }

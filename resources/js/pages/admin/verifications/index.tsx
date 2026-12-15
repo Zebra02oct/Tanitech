@@ -19,6 +19,7 @@ interface BuyerProfile {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     pendingVerifications: {
         data: BuyerProfile[];
     };

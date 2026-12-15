@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,6 +41,8 @@ class Commodity extends Model
 
     /**
      * Get the buyer commodities for this commodity.
+     *
+     * @return HasMany<BuyerCommodity, $this>
      */
     public function buyerCommodities(): HasMany
     {
@@ -47,16 +51,21 @@ class Commodity extends Model
 
     /**
      * Scope a query to only include active commodities.
+     *
+     * @param  Builder<Commodity>  $query
+     * @return Builder<Commodity>
      */
-    public function scopeActive($query)
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
     }
 
     /**
      * Get active commodities with buyer count.
+     *
+     * @return Collection<int, Commodity>
      */
-    public static function getActiveWithBuyerCount()
+    public static function getActiveWithBuyerCount(): Collection
     {
         return static::active()
             ->withCount('buyerCommodities')

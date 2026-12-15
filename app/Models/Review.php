@@ -32,10 +32,13 @@ class Review extends Model
      * Rating constraints.
      */
     public const MIN_RATING = 1;
+
     public const MAX_RATING = 5;
 
     /**
      * Get the transaction.
+     *
+     * @return BelongsTo<Transaction, $this>
      */
     public function transaction(): BelongsTo
     {

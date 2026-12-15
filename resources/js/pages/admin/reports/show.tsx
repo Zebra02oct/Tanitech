@@ -1,5 +1,16 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Scale, AlertTriangle, CheckCircle, Clock, XCircle, Eye, ArrowLeft, User, Store, Receipt } from 'lucide-react';
+import {
+    Scale,
+    AlertTriangle,
+    CheckCircle,
+    Clock,
+    XCircle,
+    Eye,
+    ArrowLeft,
+    User,
+    Store,
+    Receipt,
+} from 'lucide-react';
 import { useState } from 'react';
 
 interface Report {
@@ -14,10 +25,8 @@ interface Report {
     created_at: string;
     reporter: {
         id: number;
-        user: {
-            name: string;
-            email: string;
-        };
+        name: string;
+        email: string;
     };
     buyer: {
         id: number;
@@ -45,6 +54,7 @@ interface Report {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     report: Report;
 }
 
@@ -54,17 +64,36 @@ export default function ReportShow() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const getStatusBadge = (status: string) => {
-        const badges: Record<string, { bg: string; text: string; icon: any }> = {
-            pending: { bg: 'bg-yellow-100 text-yellow-800', text: 'Menunggu', icon: Clock },
-            reviewing: { bg: 'bg-blue-100 text-blue-800', text: 'Sedang Ditinjau', icon: Eye },
-            resolved: { bg: 'bg-green-100 text-green-800', text: 'Selesai', icon: CheckCircle },
-            dismissed: { bg: 'bg-gray-100 text-gray-600', text: 'Ditolak', icon: XCircle },
-        };
+        const badges: Record<string, { bg: string; text: string; icon: any }> =
+            {
+                pending: {
+                    bg: 'bg-yellow-100 text-yellow-800',
+                    text: 'Menunggu',
+                    icon: Clock,
+                },
+                reviewing: {
+                    bg: 'bg-blue-100 text-blue-800',
+                    text: 'Sedang Ditinjau',
+                    icon: Eye,
+                },
+                resolved: {
+                    bg: 'bg-green-100 text-green-800',
+                    text: 'Selesai',
+                    icon: CheckCircle,
+                },
+                dismissed: {
+                    bg: 'bg-gray-100 text-gray-600',
+                    text: 'Ditolak',
+                    icon: XCircle,
+                },
+            };
         const badge = badges[status] || badges.pending;
         const Icon = badge.icon;
         return (
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${badge.bg}`}>
-                <Icon className="w-4 h-4" />
+            <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ${badge.bg}`}
+            >
+                <Icon className="h-4 w-4" />
                 {badge.text}
             </span>
         );
@@ -101,20 +130,25 @@ export default function ReportShow() {
         <>
             <Head title={`Laporan #${report.id} - Admin TANI TECH`} />
 
-            <div className="min-h-screen bg-background">
+            <div className="bg-background min-h-screen">
                 {/* Header */}
-                <header className="border-b bg-white dark:bg-zinc-900 sticky top-0 z-50">
+                <header className="sticky top-0 z-50 border-b bg-white dark:bg-zinc-900">
                     <div className="container mx-auto px-4 py-4">
                         <div className="flex items-center justify-between">
                             <Link href="/" className="flex items-center gap-2">
-                                <div className="w-10 h-10 rounded-xl bg-tani-green flex items-center justify-center">
-                                    <Scale className="w-6 h-6 text-white" />
+                                <div className="bg-tani-green flex h-10 w-10 items-center justify-center rounded-xl">
+                                    <Scale className="h-6 w-6 text-white" />
                                 </div>
-                                <span className="text-xl font-bold text-tani-green">TANI TECH</span>
+                                <span className="text-tani-green text-xl font-bold">
+                                    TANI TECH
+                                </span>
                             </Link>
                             <div className="flex items-center gap-4">
-                                <Link href="/admin/reports" className="text-sm text-muted-foreground hover:text-tani-green flex items-center gap-1">
-                                    <ArrowLeft className="w-4 h-4" />
+                                <Link
+                                    href="/admin/reports"
+                                    className="text-muted-foreground hover:text-tani-green flex items-center gap-1 text-sm"
+                                >
+                                    <ArrowLeft className="h-4 w-4" />
                                     Kembali
                                 </Link>
                             </div>
@@ -122,72 +156,102 @@ export default function ReportShow() {
                     </div>
                 </header>
 
-                <div className="container mx-auto px-4 py-8 max-w-4xl">
+                <div className="container mx-auto max-w-4xl px-4 py-8">
                     {/* Page Header */}
                     <div className="mb-8">
-                        <div className="flex items-center gap-3 mb-2">
-                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeBadge(report.type)}`}>
+                        <div className="mb-2 flex items-center gap-3">
+                            <span
+                                className={`rounded-full px-2 py-1 text-xs font-medium ${getTypeBadge(report.type)}`}
+                            >
                                 {report.type_label}
                             </span>
                             {getStatusBadge(report.status)}
                         </div>
-                        <h1 className="text-2xl font-bold">Laporan #{report.id}</h1>
-                        <p className="text-muted-foreground">Dilaporkan pada {formatDate(report.created_at)}</p>
+                        <h1 className="text-2xl font-bold">
+                            Laporan #{report.id}
+                        </h1>
+                        <p className="text-muted-foreground">
+                            Dilaporkan pada {formatDate(report.created_at)}
+                        </p>
                     </div>
 
-                    <div className="grid lg:grid-cols-3 gap-6">
+                    <div className="grid gap-6 lg:grid-cols-3">
                         {/* Main Content */}
-                        <div className="lg:col-span-2 space-y-6">
+                        <div className="space-y-6 lg:col-span-2">
                             {/* Report Description */}
-                            <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                <h2 className="font-semibold mb-4">Deskripsi Laporan</h2>
-                                <p className="text-foreground whitespace-pre-wrap">{report.description}</p>
+                            <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                <h2 className="mb-4 font-semibold">
+                                    Deskripsi Laporan
+                                </h2>
+                                <p className="text-foreground whitespace-pre-wrap">
+                                    {report.description}
+                                </p>
                             </div>
 
                             {/* Reporter Info */}
-                            <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                <h2 className="font-semibold mb-4 flex items-center gap-2">
-                                    <User className="w-5 h-5 text-muted-foreground" />
+                            <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                <h2 className="mb-4 flex items-center gap-2 font-semibold">
+                                    <User className="text-muted-foreground h-5 w-5" />
                                     Pelapor
                                 </h2>
                                 <div className="space-y-2">
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Nama</span>
-                                        <span className="font-medium">{report.reporter.user.name}</span>
+                                        <span className="text-muted-foreground">
+                                            Nama
+                                        </span>
+                                        <span className="font-medium">
+                                            {report.reporter.name}
+                                        </span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Email</span>
-                                        <span className="font-medium">{report.reporter.user.email}</span>
+                                        <span className="text-muted-foreground">
+                                            Email
+                                        </span>
+                                        <span className="font-medium">
+                                            {report.reporter.email}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Buyer Info */}
                             {report.buyer && (
-                                <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                    <h2 className="font-semibold mb-4 flex items-center gap-2">
-                                        <Store className="w-5 h-5 text-muted-foreground" />
+                                <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                    <h2 className="mb-4 flex items-center gap-2 font-semibold">
+                                        <Store className="text-muted-foreground h-5 w-5" />
                                         Buyer yang Dilaporkan
                                     </h2>
                                     <div className="space-y-2">
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Nama Bisnis</span>
-                                            <span className="font-medium">{report.buyer.business_name}</span>
+                                            <span className="text-muted-foreground">
+                                                Nama Bisnis
+                                            </span>
+                                            <span className="font-medium">
+                                                {report.buyer.business_name}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Pemilik</span>
-                                            <span className="font-medium">{report.buyer.user.name}</span>
+                                            <span className="text-muted-foreground">
+                                                Pemilik
+                                            </span>
+                                            <span className="font-medium">
+                                                {report.buyer.user.name}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Telepon</span>
-                                            <span className="font-medium">{report.buyer.phone}</span>
+                                            <span className="text-muted-foreground">
+                                                Telepon
+                                            </span>
+                                            <span className="font-medium">
+                                                {report.buyer.phone}
+                                            </span>
                                         </div>
                                     </div>
                                     <div className="mt-4">
                                         <Link
                                             href={`/buyers/${report.buyer.id}`}
                                             target="_blank"
-                                            className="text-sm text-tani-green hover:underline"
+                                            className="text-tani-green text-sm hover:underline"
                                         >
                                             Lihat Profil Buyer →
                                         </Link>
@@ -197,35 +261,66 @@ export default function ReportShow() {
 
                             {/* Transaction Info */}
                             {report.transaction && (
-                                <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                    <h2 className="font-semibold mb-4 flex items-center gap-2">
-                                        <Receipt className="w-5 h-5 text-muted-foreground" />
+                                <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                    <h2 className="mb-4 flex items-center gap-2 font-semibold">
+                                        <Receipt className="text-muted-foreground h-5 w-5" />
                                         Transaksi Terkait
                                     </h2>
                                     <div className="space-y-2">
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">ID Transaksi</span>
-                                            <span className="font-medium">#{report.transaction.id}</span>
+                                            <span className="text-muted-foreground">
+                                                ID Transaksi
+                                            </span>
+                                            <span className="font-medium">
+                                                #{report.transaction.id}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Komoditas</span>
-                                            <span className="font-medium">{report.transaction.commodity.name}</span>
+                                            <span className="text-muted-foreground">
+                                                Komoditas
+                                            </span>
+                                            <span className="font-medium">
+                                                {
+                                                    report.transaction.commodity
+                                                        .name
+                                                }
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Jumlah</span>
-                                            <span className="font-medium">{report.transaction.quantity} kg</span>
+                                            <span className="text-muted-foreground">
+                                                Jumlah
+                                            </span>
+                                            <span className="font-medium">
+                                                {report.transaction.quantity} kg
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Tanggal</span>
-                                            <span className="font-medium">{formatDate(report.transaction.transaction_date)}</span>
+                                            <span className="text-muted-foreground">
+                                                Tanggal
+                                            </span>
+                                            <span className="font-medium">
+                                                {formatDate(
+                                                    report.transaction
+                                                        .transaction_date,
+                                                )}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between">
-                                            <span className="text-muted-foreground">Status</span>
-                                            <span className={`font-medium ${
-                                                report.transaction.status === 'confirmed' ? 'text-green-600' :
-                                                report.transaction.status === 'rejected' ? 'text-red-600' :
-                                                'text-yellow-600'
-                                            }`}>
+                                            <span className="text-muted-foreground">
+                                                Status
+                                            </span>
+                                            <span
+                                                className={`font-medium ${
+                                                    report.transaction
+                                                        .status === 'confirmed'
+                                                        ? 'text-green-600'
+                                                        : report.transaction
+                                                                .status ===
+                                                            'rejected'
+                                                          ? 'text-red-600'
+                                                          : 'text-yellow-600'
+                                                }`}
+                                            >
                                                 {report.transaction.status}
                                             </span>
                                         </div>
@@ -237,42 +332,84 @@ export default function ReportShow() {
                         {/* Sidebar - Actions */}
                         <div className="space-y-6">
                             {/* Status Update */}
-                            <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                <h2 className="font-semibold mb-4">Update Status</h2>
-                                <form action={`/admin/reports/${report.id}`} method="post">
-                                    <input type="hidden" name="_method" value="PUT" />
+                            <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                <h2 className="mb-4 font-semibold">
+                                    Update Status
+                                </h2>
+                                <form
+                                    action={`/admin/reports/${report.id}`}
+                                    method="post"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="_method"
+                                        value="PUT"
+                                    />
                                     <div className="space-y-4">
                                         <div>
-                                            <label className="block text-sm font-medium mb-2">Status Baru</label>
-                                            <select name="status" className="w-full px-3 py-2 rounded-lg border bg-background">
-                                                <option value="pending" selected={report.status === 'pending'}>
+                                            <label className="mb-2 block text-sm font-medium">
+                                                Status Baru
+                                            </label>
+                                            <select
+                                                name="status"
+                                                className="bg-background w-full rounded-lg border px-3 py-2"
+                                            >
+                                                <option
+                                                    value="pending"
+                                                    selected={
+                                                        report.status ===
+                                                        'pending'
+                                                    }
+                                                >
                                                     Menunggu
                                                 </option>
-                                                <option value="reviewing" selected={report.status === 'reviewing'}>
+                                                <option
+                                                    value="reviewing"
+                                                    selected={
+                                                        report.status ===
+                                                        'reviewing'
+                                                    }
+                                                >
                                                     Sedang Ditinjau
                                                 </option>
-                                                <option value="resolved" selected={report.status === 'resolved'}>
+                                                <option
+                                                    value="resolved"
+                                                    selected={
+                                                        report.status ===
+                                                        'resolved'
+                                                    }
+                                                >
                                                     Selesai
                                                 </option>
-                                                <option value="dismissed" selected={report.status === 'dismissed'}>
+                                                <option
+                                                    value="dismissed"
+                                                    selected={
+                                                        report.status ===
+                                                        'dismissed'
+                                                    }
+                                                >
                                                     Ditolak
                                                 </option>
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-medium mb-2">Catatan Admin</label>
+                                            <label className="mb-2 block text-sm font-medium">
+                                                Catatan Admin
+                                            </label>
                                             <textarea
                                                 name="admin_note"
                                                 value={adminNote}
-                                                onChange={(e) => setAdminNote(e.target.value)}
+                                                onChange={(e) =>
+                                                    setAdminNote(e.target.value)
+                                                }
                                                 placeholder="Tambahkan catatan tentang penanganan laporan ini..."
-                                                className="w-full px-3 py-2 rounded-lg border bg-background resize-none"
+                                                className="bg-background w-full resize-none rounded-lg border px-3 py-2"
                                                 rows={4}
                                             />
                                         </div>
                                         <button
                                             type="submit"
-                                            className="w-full px-4 py-2.5 rounded-lg bg-tani-green text-white font-medium hover:bg-tani-green/90 transition-colors"
+                                            className="bg-tani-green hover:bg-tani-green/90 w-full rounded-lg px-4 py-2.5 font-medium text-white transition-colors"
                                         >
                                             Simpan Perubahan
                                         </button>
@@ -282,23 +419,31 @@ export default function ReportShow() {
 
                             {/* Quick Actions */}
                             {report.buyer && (
-                                <div className="bg-white rounded-xl border p-6 dark:bg-zinc-800">
-                                    <h2 className="font-semibold mb-4">Aksi Cepat</h2>
+                                <div className="rounded-xl border bg-white p-6 dark:bg-zinc-800">
+                                    <h2 className="mb-4 font-semibold">
+                                        Aksi Cepat
+                                    </h2>
                                     <div className="space-y-2">
                                         <Link
                                             href={`/admin/verifications?buyer=${report.buyer.id}`}
-                                            className="block w-full px-4 py-2 text-center rounded-lg border hover:bg-muted transition-colors text-sm"
+                                            className="hover:bg-muted block w-full rounded-lg border px-4 py-2 text-center text-sm transition-colors"
                                         >
                                             Lihat Verifikasi Buyer
                                         </Link>
                                         <button
                                             onClick={() => {
-                                                if (confirm('Yakin ingin menonaktifkan buyer ini?')) {
+                                                if (
+                                                    confirm(
+                                                        'Yakin ingin menonaktifkan buyer ini?',
+                                                    )
+                                                ) {
                                                     // TODO: Implement buyer suspension
-                                                    alert('Fitur belum tersedia');
+                                                    alert(
+                                                        'Fitur belum tersedia',
+                                                    );
                                                 }
                                             }}
-                                            className="block w-full px-4 py-2 text-center rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors text-sm"
+                                            className="block w-full rounded-lg border border-red-200 px-4 py-2 text-center text-sm text-red-600 transition-colors hover:bg-red-50"
                                         >
                                             Nonaktifkan Buyer
                                         </button>

@@ -5,20 +5,22 @@ namespace App\Http\Controllers\Buyer;
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
 use App\Services\AuditLogService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class TransactionController extends Controller
 {
     /**
      * Display pending transactions for confirmation.
      */
-    public function index()
+    public function index(): Response|RedirectResponse
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             return redirect('/');
         }
 
@@ -42,12 +44,12 @@ class TransactionController extends Controller
     /**
      * Confirm a pending transaction.
      */
-    public function confirm(Transaction $transaction)
+    public function confirm(Transaction $transaction): RedirectResponse
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             abort(403);
         }
 
@@ -55,15 +57,13 @@ class TransactionController extends Controller
             abort(403);
         }
 
-        if ($transaction->status !== Transaction::STATUS_PENDING) {
-            return back()->with('error', 'Hanya transaksi pending yang dapat dikonfirmasi.');
-        }
-
-        $transaction->update([
+        if (! $transaction->transitionFromPending([
             'status' => Transaction::STATUS_CONFIRMED,
             'confirmed_at' => now(),
             'responded_by' => $user->id,
-        ]);
+        ])) {
+            return back()->with('error', 'Hanya transaksi pending yang dapat dikonfirmasi.');
+        }
 
         // Log the confirmation
         AuditLogService::logConfirm($user, $transaction, "Buyer {$buyer->business_name} confirmed transaction #{$transaction->id}");
@@ -75,7 +75,7 @@ class TransactionController extends Controller
      * Reject a pending transaction.
      * MUST have a reason - per consultant recommendation.
      */
-    public function reject(Request $request, Transaction $transaction)
+    public function reject(Request $request, Transaction $transaction): RedirectResponse
     {
         $request->validate([
             'reason' => 'required|string|max:500',
@@ -84,7 +84,7 @@ class TransactionController extends Controller
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             abort(403);
         }
 
@@ -92,19 +92,17 @@ class TransactionController extends Controller
             abort(403);
         }
 
-        if ($transaction->status !== Transaction::STATUS_PENDING) {
-            return back()->with('error', 'Hanya transaksi pending yang dapat ditolak.');
-        }
-
-        $transaction->update([
+        if (! $transaction->transitionFromPending([
             'status' => Transaction::STATUS_REJECTED,
             'rejection_reason' => $request->reason,
             'responded_by' => $user->id,
-        ]);
+        ])) {
+            return back()->with('error', 'Hanya transaksi pending yang dapat ditolak.');
+        }
 
         // Log the rejection
         AuditLogService::logReject($user, $transaction, $request->reason);
 
-        return back()->with('success', 'Transaksi ditolak dengan alasan: ' . $request->reason);
+        return back()->with('success', 'Transaksi ditolak dengan alasan: '.$request->reason);
     }
 }

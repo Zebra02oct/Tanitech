@@ -28,13 +28,19 @@ class SaleRequest extends Model
      * Status constants.
      */
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_ACCEPTED = 'accepted';
+
     public const STATUS_DECLINED = 'declined';
+
     public const STATUS_CANCELLED = 'cancelled';
+
     public const STATUS_COMPLETED = 'completed';
 
     /**
      * Get the farmer profile.
+     *
+     * @return BelongsTo<FarmerProfile, $this>
      */
     public function farmer(): BelongsTo
     {
@@ -43,6 +49,8 @@ class SaleRequest extends Model
 
     /**
      * Get the buyer profile.
+     *
+     * @return BelongsTo<BuyerProfile, $this>
      */
     public function buyer(): BelongsTo
     {
@@ -51,6 +59,8 @@ class SaleRequest extends Model
 
     /**
      * Get the commodity.
+     *
+     * @return BelongsTo<Commodity, $this>
      */
     public function commodity(): BelongsTo
     {
@@ -72,11 +82,11 @@ class SaleRequest extends Model
     {
         $phone = preg_replace('/[^0-9]/', '', $this->buyer->phone);
         if (str_starts_with($phone, '0')) {
-            $phone = '62' . substr($phone, 1);
+            $phone = '62'.substr($phone, 1);
         }
 
         $commodity = $this->commodity->name ?? 'komoditas';
-        $quantity = number_format($this->estimated_quantity, 0, ',', '.');
+        $quantity = rtrim(rtrim(number_format((float) $this->estimated_quantity, 2, ',', '.'), '0'), ',');
         $unit = $this->commodity->unit ?? 'kg';
         $farmerName = $this->farmer->user->name ?? 'kami';
 
@@ -89,6 +99,6 @@ class SaleRequest extends Model
         }
         $message .= "\nApakah Bapak/Ibu masih menerima?";
 
-        return "https://wa.me/{$phone}?text=" . urlencode($message);
+        return "https://wa.me/{$phone}?text=".urlencode($message);
     }
 }

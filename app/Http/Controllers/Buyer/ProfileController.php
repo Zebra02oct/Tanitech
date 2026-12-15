@@ -5,25 +5,26 @@ namespace App\Http\Controllers\Buyer;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Models\BuyerService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProfileController extends Controller
 {
     /**
      * Show the profile edit form.
      */
-    public function edit()
+    public function edit(): Response
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             $buyer = BuyerProfile::create([
                 'user_id' => $user->id,
                 'business_name' => '',
-                'phone' => $user->email,
-                'verification_status' => 'pending',
+                'phone' => '',
             ]);
 
             BuyerService::create([
@@ -39,12 +40,12 @@ class ProfileController extends Controller
     /**
      * Update the profile.
      */
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
         $request->validate([
             'business_name' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
-            'phone' => 'required|string|max:20',
+            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 ()-]{7,19}$/'],
             'village' => 'nullable|string|max:255',
             'district' => 'nullable|string|max:255',
             'regency' => 'nullable|string|max:255',
@@ -63,7 +64,7 @@ class ProfileController extends Controller
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             $buyer = BuyerProfile::create([
                 'user_id' => $user->id,
                 'business_name' => $request->business_name,

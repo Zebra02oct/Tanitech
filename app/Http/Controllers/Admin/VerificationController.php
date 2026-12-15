@@ -5,25 +5,27 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Services\AuditLogService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class VerificationController extends Controller
 {
     /**
      * Display the verifications page.
      */
-    public function index()
+    public function index(): Response
     {
         $pendingVerifications = BuyerProfile::with('user')
             ->where('verification_status', 'pending')
             ->orderBy('created_at', 'asc')
-            ->paginate(10);
+            ->paginate(10, pageName: 'pending')->withQueryString();
 
         $revisionVerifications = BuyerProfile::with('user')
             ->where('verification_status', 'revision')
             ->orderBy('updated_at', 'desc')
-            ->paginate(10);
+            ->paginate(10, pageName: 'revision')->withQueryString();
 
         return Inertia::render('admin/verifications/index', [
             'pendingVerifications' => $pendingVerifications,
@@ -34,7 +36,7 @@ class VerificationController extends Controller
     /**
      * Update verification status.
      */
-    public function update(Request $request, BuyerProfile $buyer)
+    public function update(Request $request, BuyerProfile $buyer): RedirectResponse
     {
         $request->validate([
             'status' => 'required|in:approved,revision,rejected',
@@ -42,23 +44,24 @@ class VerificationController extends Controller
         ]);
 
         $admin = auth()->user();
-        $oldStatus = $buyer->verification_status;
 
         $updateData = [
             'verification_status' => $request->status,
+            'verified_at' => null,
+            'verified_by' => null,
         ];
 
         if ($request->status === 'approved') {
             $updateData['verified_at'] = now();
             $updateData['verified_by'] = auth()->id();
-            $updateData['is_active'] = true;
+            $updateData['is_active'] = $buyer->suspension_status === BuyerProfile::SUSPENSION_ACTIVE;
         }
 
         if ($request->status === 'rejected') {
             $updateData['is_active'] = false;
         }
 
-        $buyer->update($updateData);
+        $buyer->forceFill($updateData)->save();
 
         // Log the verification action
         $actionDescriptions = [
@@ -67,11 +70,17 @@ class VerificationController extends Controller
             'rejected' => "Admin rejected buyer verification for {$buyer->business_name}",
         ];
 
+        $description = $actionDescriptions[$request->status];
+
+        if ($request->filled('admin_note')) {
+            $description .= ' — '.$request->string('admin_note');
+        }
+
         AuditLogService::logAction(
             $admin,
             $request->status,
             $buyer,
-            $actionDescriptions[$request->status] ?? "Verification status changed to {$request->status}"
+            $description,
         );
 
         return back()->with('success', 'Status verifikasi berhasil diperbarui.');

@@ -16,6 +16,7 @@ interface Stats {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     featuredCommodities: Commodity[];
     stats: Stats;
     auth: {

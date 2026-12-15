@@ -6,22 +6,35 @@ use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Models\Commodity;
 use App\Models\Favorite;
+use App\Models\Price;
+use App\Models\Review;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BuyerController extends Controller
 {
     /**
      * Display a listing of buyers.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
-        $query = BuyerProfile::with([
-            'service',
-            'buyerCommodities.commodity',
-            'buyerCommodities.grades.latestPrice',
-        ])
-        ->where('is_active', true);
+        $commodityId = $request->integer('commodity');
+        $query = BuyerProfile::publiclyVisible()
+            ->select(['id', 'business_name', 'village', 'district', 'regency', 'verification_status'])
+            ->with([
+                'service',
+                'buyerCommodities' => fn ($commodities) => $commodities
+                    ->where('is_active', true)
+                    ->when($commodityId > 0, fn ($offers) => $offers->where('commodity_id', $commodityId))
+                    ->whereHas('commodity', fn ($commodity) => $commodity->active()),
+                'buyerCommodities.commodity',
+                'buyerCommodities.grades' => fn ($grades) => $grades->where('is_active', true),
+                'buyerCommodities.grades.latestPrice' => fn ($prices) => $prices
+                    ->where('confirmed_at', '>=', now()->subDays(Price::EXPIRATION_DAYS)),
+            ]);
 
         // Filter by verified_only
         if ($request->get('verified_only') === '1') {
@@ -29,40 +42,64 @@ class BuyerController extends Controller
         }
 
         // Filter by commodity
-        if ($request->has('commodity')) {
-            $query->whereHas('buyerCommodities', function ($q) use ($request) {
-                $q->where('commodity_id', $request->commodity)
+        if ($commodityId > 0) {
+            $query->whereHas('buyerCommodities', function ($q) use ($commodityId) {
+                $q->where('commodity_id', $commodityId)
+                    ->whereHas('commodity', fn ($commodity) => $commodity->active())
                     ->where('is_active', true);
             });
         }
 
         // Filter by location
-        if ($request->has('regency')) {
-            $query->where('regency', $request->regency);
+        if ($request->filled('regency')) {
+            $query->where('regency', $request->string('regency')->value());
         }
 
-        if ($request->has('district')) {
-            $query->where('district', $request->district);
+        if ($request->filled('district')) {
+            $query->where('district', $request->string('district')->value());
         }
 
         // Sorting options
         $sortBy = $request->get('sort', 'created_at');
-        $sortDir = $request->get('direction', 'desc');
+        $sortDir = $request->get('direction') === 'asc' ? 'asc' : 'desc';
 
         switch ($sortBy) {
             case 'rating':
-                // Sort by average rating (requires subquery)
-                $query->withAvg([
-                    'transactions' => function ($q) {
-                        $q->where('status', 'confirmed');
-                    }
-                ], 'overall_rating');
-                $query->orderBy('transactions_avg_overall_rating', 'desc');
+                $query->orderByDesc(Review::query()
+                    ->selectRaw('avg(reviews.overall_rating)')
+                    ->join('transactions', 'transactions.id', '=', 'reviews.transaction_id')
+                    ->whereColumn('transactions.buyer_id', 'buyer_profiles.id')
+                    ->where('transactions.status', Transaction::STATUS_CONFIRMED));
                 break;
             case 'price_low':
             case 'price_high':
-                // Sort by price will be handled after collection due to nested relations
-                $query->orderBy('created_at', 'desc');
+            case 'recent':
+                $prices = Price::query()
+                    ->join('grades', 'grades.id', '=', 'prices.grade_id')
+                    ->join('buyer_commodities', 'buyer_commodities.id', '=', 'grades.buyer_commodity_id')
+                    ->join('commodities', 'commodities.id', '=', 'buyer_commodities.commodity_id')
+                    ->whereColumn('buyer_commodities.buyer_profile_id', 'buyer_profiles.id')
+                    ->where('buyer_commodities.is_active', true)
+                    ->where('commodities.is_active', true)
+                    ->where('grades.is_active', true)
+                    ->when($commodityId > 0, fn ($prices) => $prices->where('commodities.id', $commodityId));
+
+                if ($sortBy === 'recent') {
+                    $query->orderByDesc($prices->selectRaw('max(prices.confirmed_at)'));
+                    break;
+                }
+
+                $prices->where('prices.confirmed_at', '>=', now()->subDays(Price::EXPIRATION_DAYS))
+                    ->where('prices.id', DB::table('prices as latest')
+                        ->select('latest.id')
+                        ->whereColumn('latest.grade_id', 'prices.grade_id')
+                        ->orderByDesc('latest.confirmed_at')
+                        ->orderByDesc('latest.id')
+                        ->limit(1));
+
+                $query->addSelect(['catalog_price' => $prices->selectRaw('min(prices.price)')])
+                    ->orderByRaw('CASE WHEN catalog_price IS NULL THEN 1 ELSE 0 END')
+                    ->orderBy('catalog_price', $sortBy === 'price_low' ? 'asc' : 'desc');
                 break;
             case 'pickup':
                 $query->whereHas('service', function ($q) {
@@ -70,19 +107,14 @@ class BuyerController extends Controller
                 })->orderBy('created_at', 'desc');
                 break;
             case 'verified':
-                $query->orderByRaw("FIELD(verification_status, 'approved', 'pending', 'revision', 'rejected')");
-                break;
-            case 'recent':
-                // Sort by most recently updated prices
-                $query->withMax('buyerCommodities.grades.prices', 'updated_at');
-                $query->orderBy('buyer_commodities_grades_prices_max_updated_at', 'desc');
+                $query->orderByRaw("CASE verification_status WHEN 'approved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END");
                 break;
             default:
-                $query->orderBy($sortBy, $sortDir);
+                $query->orderBy('created_at', $sortDir);
                 break;
         }
 
-        $buyers = $query->paginate(12);
+        $buyers = $query->orderByDesc('id')->paginate(12)->withQueryString();
 
         $commodities = Commodity::active()->orderBy('name')->get();
 
@@ -96,13 +128,18 @@ class BuyerController extends Controller
     /**
      * Display a specific buyer.
      */
-    public function show(BuyerProfile $buyer)
+    public function show(BuyerProfile $buyer): Response
     {
+        $buyer = BuyerProfile::publiclyVisible()->findOrFail($buyer->getKey());
+
         $buyer->load([
             'service',
+            'buyerCommodities' => fn ($commodities) => $commodities
+                ->where('is_active', true)
+                ->whereHas('commodity', fn ($commodity) => $commodity->active()),
             'buyerCommodities.commodity',
+            'buyerCommodities.grades' => fn ($grades) => $grades->where('is_active', true),
             'buyerCommodities.grades.latestPrice',
-            'transactions.review.farmer.user',
         ]);
 
         // Transform buyer data with price expiry info
@@ -127,6 +164,7 @@ class BuyerController extends Controller
                     ],
                     'grades' => $bc->grades->map(function ($grade) {
                         $price = $grade->latestPrice;
+
                         return [
                             'id' => $grade->id,
                             'name' => $grade->name,
@@ -136,7 +174,7 @@ class BuyerController extends Controller
                                 'price' => (float) $price->price,
                                 'unit' => $price->unit,
                                 'confirmed_at' => $price->confirmed_at->toIso8601String(),
-                                'days_since_confirm' => now()->diffInDays($price->confirmed_at),
+                                'days_since_confirm' => $price->confirmed_at->diffInDays(now()),
                                 'is_expired' => $price->isExpired(),
                             ] : null,
                         ];

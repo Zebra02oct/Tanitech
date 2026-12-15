@@ -1,20 +1,21 @@
 <?php
 
-use App\Http\Controllers\BuyerController;
-use App\Http\Controllers\Farmer\DashboardController as FarmerDashboardController;
-use App\Http\Controllers\Farmer\FavoriteController;
-use App\Http\Controllers\Farmer\SaleRequestController;
-use App\Http\Controllers\Farmer\ReviewController;
-use App\Http\Controllers\Farmer\TransactionController;
-use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
-use App\Http\Controllers\Buyer\ProfileController as BuyerProfileController;
+use App\Http\Controllers\Admin\BuyerManagementController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\VerificationController;
 use App\Http\Controllers\Buyer\CommodityController;
+use App\Http\Controllers\Buyer\DashboardController as BuyerDashboardController;
 use App\Http\Controllers\Buyer\PriceController;
+use App\Http\Controllers\Buyer\ProfileController as BuyerProfileController;
 use App\Http\Controllers\Buyer\SalesController;
 use App\Http\Controllers\Buyer\TransactionController as BuyerTransactionController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\VerificationController;
-use App\Http\Controllers\Admin\BuyerManagementController;
+use App\Http\Controllers\Farmer\DashboardController as FarmerDashboardController;
+use App\Http\Controllers\Farmer\FavoriteController;
+use App\Http\Controllers\Farmer\ReportController as FarmerReportController;
+use App\Http\Controllers\Farmer\ReviewController;
+use App\Http\Controllers\Farmer\SaleRequestController;
+use App\Http\Controllers\Farmer\TransactionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Public\BuyerController as PublicBuyerController;
 use Illuminate\Support\Facades\Route;
@@ -86,11 +87,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
         Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
         Route::delete('/transactions/{transaction}/withdraw', [TransactionController::class, 'withdraw'])->name('transactions.withdraw');
+        Route::post('/transactions/{transaction}/reports', [FarmerReportController::class, 'store'])
+            ->middleware('throttle:5,1')
+            ->name('transactions.reports.store');
         Route::get('/reviews/{transaction}/create', [ReviewController::class, 'create'])->name('reviews.create');
         Route::post('/reviews/{transaction}', [ReviewController::class, 'store'])->name('reviews.store');
     });
 
-    Route::post('/sale-request', [SaleRequestController::class, 'store'])->name('sale-request.store');
+    Route::post('/sale-request', [SaleRequestController::class, 'store'])
+        ->middleware('role:farmer')
+        ->name('sale-request.store');
 
     /*
     |--------------------------------------------------------------------------
@@ -136,9 +142,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/buyers/{buyer}/toggle-active', [BuyerManagementController::class, 'toggleActive'])->name('buyers.toggle-active');
 
         // Reports
-        Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('reports.show');
-        Route::put('/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'update'])->name('reports.update');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->name('reports.show');
+        Route::put('/reports/{report}', [ReportController::class, 'update'])->name('reports.update');
     });
 });
 

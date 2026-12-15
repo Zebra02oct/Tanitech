@@ -14,9 +14,14 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             CommoditySeeder::class,
-            AdminUserSeeder::class,
-            BuyerCommoditySeeder::class,
-            TransactionSeeder::class,
         ]);
+
+        if (app()->environment(['local', 'testing'])) {
+            $this->call([
+                AdminUserSeeder::class,
+                BuyerCommoditySeeder::class,
+                TransactionSeeder::class,
+            ]);
+        }
     }
 }

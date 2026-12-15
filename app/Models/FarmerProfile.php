@@ -29,6 +29,8 @@ class FarmerProfile extends Model
 
     /**
      * Get the user that owns the farmer profile.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -37,6 +39,8 @@ class FarmerProfile extends Model
 
     /**
      * Get the sale requests for this farmer.
+     *
+     * @return HasMany<SaleRequest, $this>
      */
     public function saleRequests(): HasMany
     {
@@ -45,6 +49,8 @@ class FarmerProfile extends Model
 
     /**
      * Get the transactions for this farmer.
+     *
+     * @return HasMany<Transaction, $this>
      */
     public function transactions(): HasMany
     {
@@ -53,6 +59,8 @@ class FarmerProfile extends Model
 
     /**
      * Get the favorites for this farmer.
+     *
+     * @return HasMany<Favorite, $this>
      */
     public function favorites(): HasMany
     {

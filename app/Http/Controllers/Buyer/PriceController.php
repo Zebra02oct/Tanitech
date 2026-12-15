@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Grade;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class PriceController extends Controller
 {
     /**
      * Display the prices management page.
      */
-    public function index()
+    public function index(): Response
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
@@ -30,7 +32,7 @@ class PriceController extends Controller
                     'grades' => $bc->grades->map(function ($grade) {
                         $latestPrice = $grade->latestPrice;
                         $daysSinceConfirm = $latestPrice
-                            ? now()->diffInDays($latestPrice->confirmed_at)
+                            ? $latestPrice->confirmed_at->diffInDays(now())
                             : null;
 
                         return [
@@ -56,7 +58,7 @@ class PriceController extends Controller
     /**
      * Update a grade's price.
      */
-    public function update(Request $request, Grade $grade)
+    public function update(Request $request, Grade $grade): RedirectResponse
     {
         $request->validate([
             'price' => 'required|numeric|min:0',
@@ -71,7 +73,7 @@ class PriceController extends Controller
         }
 
         // Create new price record
-        $grade->price()->create([
+        $grade->prices()->create([
             'price' => $request->price,
             'unit' => $grade->buyerCommodity->commodity->unit,
             'confirmed_at' => now(),

@@ -71,6 +71,7 @@ interface ActivityItem {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     stats: Stats;
     recentTransactions: Transaction[];
     pendingVerifications: BuyerProfile[];

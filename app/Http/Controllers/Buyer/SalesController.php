@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Buyer;
 use App\Http\Controllers\Controller;
 use App\Models\SaleRequest;
 use App\Models\Transaction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class SalesController extends Controller
 {
     /**
      * Display the sales requests page.
      */
-    public function index()
+    public function index(): Response
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
@@ -39,7 +41,7 @@ class SalesController extends Controller
      * Update a sale request status.
      * Decline MUST have a reason - per consultant recommendation.
      */
-    public function update(Request $request, SaleRequest $saleRequest)
+    public function update(Request $request, SaleRequest $saleRequest): RedirectResponse
     {
         $request->validate([
             'status' => 'required|in:accepted,declined',
@@ -54,14 +56,16 @@ class SalesController extends Controller
             abort(403);
         }
 
-        $updateData = ['status' => $request->status];
+        $updated = SaleRequest::whereKey($saleRequest->getKey())
+            ->where('status', SaleRequest::STATUS_PENDING)
+            ->update([
+                'status' => $request->status,
+                'decline_reason' => $request->status === SaleRequest::STATUS_DECLINED ? $request->decline_reason : null,
+            ]);
 
-        // If declining, add the reason
-        if ($request->status === 'declined' && $request->decline_reason) {
-            $updateData['decline_reason'] = $request->decline_reason;
+        if (! $updated) {
+            return back()->with('error', 'Permintaan penjualan sudah diproses.');
         }
-
-        $saleRequest->update($updateData);
 
         return back()->with('success', 'Status permintaan penjualan berhasil diperbarui.');
     }

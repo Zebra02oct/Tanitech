@@ -25,6 +25,7 @@ interface Buyer {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     buyer: Buyer;
 }
 

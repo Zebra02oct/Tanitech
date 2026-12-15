@@ -3,24 +3,24 @@
 namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
-use App\Models\BuyerProfile;
 use App\Models\BuyerCommodity;
 use App\Models\SaleRequest;
 use App\Models\Transaction;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
     /**
      * Display the buyer dashboard.
      */
-    public function index()
+    public function index(): Response|RedirectResponse
     {
         $user = auth()->user();
         $buyer = $user->buyerProfile;
 
-        if (!$buyer) {
+        if (! $buyer) {
             return redirect()->route('buyer.profile.edit');
         }
 
@@ -104,10 +104,10 @@ class DashboardController extends Controller
         // Sales activities
         $recentSales->each(function ($sale) use ($activities) {
             $activities->push([
-                'id' => 'sale_' . $sale->id,
+                'id' => 'sale_'.$sale->id,
                 'type' => 'sale_request',
                 'title' => 'Permintaan baru',
-                'description' => $sale->farmer->user->name . ' mengajukan penjualan ' . $sale->commodity->name,
+                'description' => $sale->farmer->user->name.' mengajukan penjualan '.$sale->commodity->name,
                 'created_at' => $sale->created_at,
             ]);
         });
@@ -121,10 +121,10 @@ class DashboardController extends Controller
                 default => 'mengupdate',
             };
             $activities->push([
-                'id' => 'tx_' . $tx->id,
+                'id' => 'tx_'.$tx->id,
                 'type' => 'transaction',
-                'title' => 'Transaksi ' . ucfirst($tx->status),
-                'description' => $tx->farmer->user->name . ' - ' . $tx->commodity->name,
+                'title' => 'Transaksi '.ucfirst($tx->status),
+                'description' => $tx->farmer->user->name.' - '.$tx->commodity->name,
                 'created_at' => $tx->created_at,
             ]);
         });
@@ -132,16 +132,16 @@ class DashboardController extends Controller
         $recentActivity = $activities->sortByDesc('created_at')->take(5)->values();
 
         // Calculate changes (simplified - comparing this month vs last month)
+        $monthStart = now(config('app.business_timezone'))->startOfMonth()->utc();
+        $previousMonthStart = now(config('app.business_timezone'))->startOfMonth()->subMonth()->utc();
         $thisMonthTx = Transaction::where('buyer_id', $buyer->id)
-            ->whereMonth('created_at', now()->month)
+            ->where('created_at', '>=', $monthStart)
             ->count();
         $lastMonthTx = Transaction::where('buyer_id', $buyer->id)
-            ->whereMonth('created_at', now()->subMonth()->month)
+            ->where('created_at', '>=', $previousMonthStart)
+            ->where('created_at', '<', $monthStart)
             ->count();
         $transactionsChange = $lastMonthTx > 0 ? round((($thisMonthTx - $lastMonthTx) / $lastMonthTx) * 100) : ($thisMonthTx > 0 ? 100 : 0);
-
-        // Rating change (comparing recent avg vs overall)
-        $ratingChange = 8; // Placeholder
 
         $stats = [
             'pending_sales' => $pendingSales,
@@ -152,7 +152,6 @@ class DashboardController extends Controller
             'avg_rating' => $avgOverallRating,
             'total_reviews' => $totalReviews,
             'transactions_change' => $transactionsChange,
-            'rating_change' => $ratingChange,
         ];
 
         return Inertia::render('buyer/dashboard', [
@@ -163,7 +162,6 @@ class DashboardController extends Controller
             'salesTrends' => $salesTrends,
             'commodityStats' => array_values($commodityStats),
             'recentActivity' => $recentActivity,
-            'auth' => ['user' => $user],
         ]);
     }
 }

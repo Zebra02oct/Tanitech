@@ -24,6 +24,7 @@ interface BuyerCommodity {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     commodities: BuyerCommodity[];
 }
 

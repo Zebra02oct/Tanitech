@@ -28,6 +28,7 @@ interface Stats {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     stats: Stats;
     recentTransactions: Transaction[];
     monthlyStats: { month: string; count: number }[];

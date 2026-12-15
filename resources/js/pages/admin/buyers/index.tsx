@@ -32,6 +32,7 @@ interface Stats {
 }
 
 interface PageProps {
+    [key: string]: unknown;
     buyers: {
         data: Buyer[];
         current_page: number;

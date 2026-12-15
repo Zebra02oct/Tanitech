@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -53,19 +55,26 @@ class BuyerProfile extends Model
      * Verification status constants.
      */
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_REVISION = 'revision';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_REJECTED = 'rejected';
 
     /**
      * Suspension status constants.
      */
     public const SUSPENSION_ACTIVE = 'active';
+
     public const SUSPENSION_SUSPENDED = 'suspended';
+
     public const SUSPENSION_PENDING_REVIEW = 'pending_review';
 
     /**
      * Get the user that owns the buyer profile.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -74,6 +83,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the admin that verified this buyer.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function verifier(): BelongsTo
     {
@@ -82,6 +93,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the admin that suspended this buyer.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function suspender(): BelongsTo
     {
@@ -90,6 +103,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the commodities for this buyer.
+     *
+     * @return HasMany<BuyerCommodity, $this>
      */
     public function buyerCommodities(): HasMany
     {
@@ -98,6 +113,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the services for this buyer.
+     *
+     * @return HasOne<BuyerService, $this>
      */
     public function service(): HasOne
     {
@@ -106,6 +123,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the sale requests for this buyer.
+     *
+     * @return HasMany<SaleRequest, $this>
      */
     public function saleRequests(): HasMany
     {
@@ -114,6 +133,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the transactions for this buyer.
+     *
+     * @return HasMany<Transaction, $this>
      */
     public function transactions(): HasMany
     {
@@ -122,6 +143,8 @@ class BuyerProfile extends Model
 
     /**
      * Get the favorites for this buyer.
+     *
+     * @return HasMany<Favorite, $this>
      */
     public function favorites(): HasMany
     {
@@ -150,6 +173,17 @@ class BuyerProfile extends Model
     public function isSuspended(): bool
     {
         return $this->suspension_status === self::SUSPENSION_SUSPENDED;
+    }
+
+    /** @param Builder<BuyerProfile> $query */
+    #[Scope]
+    protected function publiclyVisible(Builder $query): void
+    {
+        $query->where('is_active', true)
+            ->where('suspension_status', self::SUSPENSION_ACTIVE)
+            ->where('verification_status', '!=', self::STATUS_REJECTED)
+            ->where('phone', '!=', '')
+            ->where('phone', 'not like', '%@%');
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Grade extends Model
@@ -30,6 +31,8 @@ class Grade extends Model
 
     /**
      * Get the buyer commodity that owns the grade.
+     *
+     * @return BelongsTo<BuyerCommodity, $this>
      */
     public function buyerCommodity(): BelongsTo
     {
@@ -38,10 +41,18 @@ class Grade extends Model
 
     /**
      * Get the latest price for this grade.
+     *
+     * @return HasOne<Price, $this>
      */
     public function latestPrice(): HasOne
     {
         return $this->hasOne(Price::class, 'grade_id')->latestOfMany('confirmed_at');
+    }
+
+    /** @return HasMany<Price, $this> */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(Price::class);
     }
 
     /**
@@ -51,7 +62,7 @@ class Grade extends Model
     {
         $price = $this->latestPrice;
 
-        if (!$price) {
+        if (! $price) {
             return null;
         }
 
@@ -69,7 +80,7 @@ class Grade extends Model
     {
         $price = $this->latestPrice;
 
-        if (!$price) {
+        if (! $price) {
             return true;
         }
 

@@ -71,10 +71,10 @@ interface Stats {
     avg_rating: number;
     total_reviews: number;
     transactions_change: number;
-    rating_change: number;
 }
 
 interface PageProps {
+    [key: string]: unknown;
     buyer: Buyer;
     stats: Stats;
     recentSales: SaleRequest[];
@@ -455,7 +455,6 @@ export default function BuyerDashboard() {
                                 <div className="w-11 h-11 rounded-lg bg-tani-gold-light/50 flex items-center justify-center">
                                     <Award className="w-5 h-5 text-tani-gold" />
                                 </div>
-                                <TrendIndicator value={stats.rating_change || 8} label="bulan ini" />
                             </div>
                             <div className="flex items-baseline gap-2">
                                 <div className="text-2xl font-bold text-tani-gold">{stats.avg_rating > 0 ? stats.avg_rating.toFixed(1) : '0.0'}</div>

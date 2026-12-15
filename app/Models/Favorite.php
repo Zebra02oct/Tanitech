@@ -27,6 +27,8 @@ class Favorite extends Model
 
     /**
      * Get the farmer profile.
+     *
+     * @return BelongsTo<FarmerProfile, $this>
      */
     public function farmer(): BelongsTo
     {
@@ -35,6 +37,8 @@ class Favorite extends Model
 
     /**
      * Get the buyer profile.
+     *
+     * @return BelongsTo<BuyerProfile, $this>
      */
     public function buyer(): BelongsTo
     {

@@ -31,37 +31,22 @@ interface SaleRequestModalProps {
     onClose: () => void;
 }
 
-export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequestModalProps) {
+export default function SaleRequestModal({
+    buyer,
+    isOpen,
+    onClose,
+}: SaleRequestModalProps) {
     const [selectedCommodityId, setSelectedCommodityId] = useState<string>('');
     const [quantity, setQuantity] = useState<string>('');
     const [message, setMessage] = useState<string>('');
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     if (!isOpen) return null;
 
     const selectedBuyerCommodity = buyer.buyer_commodities.find(
-        (bc) => bc.commodity.id.toString() === selectedCommodityId
+        (bc) => bc.commodity.id.toString() === selectedCommodityId,
     );
-
-    const getWhatsAppUrl = () => {
-        const commodity = selectedBuyerCommodity?.commodity.name || 'komoditas';
-        const qty = quantity ? parseFloat(quantity).toLocaleString('id-ID') : '[jumlah]';
-        const unit = selectedBuyerCommodity?.commodity.unit || 'kg';
-
-        const phone = buyer.phone.replace(/[^0-9]/g, '');
-        const formattedPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
-
-        let waMessage = `Halo, saya petani.\n\n`;
-        waMessage += `Saya tertarik menjual:\n`;
-        waMessage += `- Komoditas: ${commodity}\n`;
-        waMessage += `- Jumlah: ${qty} ${unit}\n`;
-        if (message) {
-            waMessage += `- Catatan: ${message}\n`;
-        }
-        waMessage += `\nApakah Bapak/Ibu masih menerima?`;
-
-        return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(waMessage)}`;
-    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -69,6 +54,7 @@ export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequest
         if (!selectedCommodityId || !quantity) return;
 
         setIsSubmitting(true);
+        setError(null);
 
         router.post(
             '/sale-request',
@@ -79,64 +65,65 @@ export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequest
                 message: message,
             },
             {
-                onSuccess: () => {
-                    // Open WhatsApp after successful submission
-                    window.open(getWhatsAppUrl(), '_blank');
-                    setIsSubmitting(false);
-                    onClose();
-                    // Reset form
-                    setSelectedCommodityId('');
-                    setQuantity('');
-                    setMessage('');
-                },
-                onError: () => {
-                    setIsSubmitting(false);
-                },
-            }
+                onError: (errors) =>
+                    setError(
+                        Object.values(errors)[0] ?? 'Permintaan gagal dikirim.',
+                    ),
+                onFinish: () => setIsSubmitting(false),
+            },
         );
     };
 
     return (
         <>
             {/* Backdrop */}
-            <div
-                className="fixed inset-0 bg-black/50 z-50"
-                onClick={onClose}
-            />
+            <div className="fixed inset-0 z-50 bg-black/50" onClick={onClose} />
 
             {/* Modal */}
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div
-                    className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+                    className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between p-6 border-b">
+                    <div className="flex items-center justify-between border-b p-6">
                         <div>
-                            <h2 className="text-lg font-bold">Ajukan Penjualan</h2>
-                            <p className="text-sm text-muted-foreground">
+                            <h2 className="text-lg font-bold">
+                                Ajukan Penjualan
+                            </h2>
+                            <p className="text-muted-foreground text-sm">
                                 Kepada: {buyer.business_name}
                             </p>
                         </div>
                         <button
                             onClick={onClose}
-                            className="p-2 hover:bg-muted rounded-lg transition-colors"
+                            className="hover:bg-muted rounded-lg p-2 transition-colors"
                         >
-                            <X className="w-5 h-5" />
+                            <X className="h-5 w-5" />
                         </button>
                     </div>
 
                     {/* Form */}
-                    <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-4 p-6">
+                        {error && (
+                            <p
+                                role="alert"
+                                className="text-destructive text-sm"
+                            >
+                                {error}
+                            </p>
+                        )}
                         {/* Commodity Selection */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Komoditas *
                             </label>
                             <select
                                 value={selectedCommodityId}
-                                onChange={(e) => setSelectedCommodityId(e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-lg border bg-background"
+                                onChange={(e) =>
+                                    setSelectedCommodityId(e.target.value)
+                                }
+                                className="bg-background w-full rounded-lg border px-4 py-2.5"
                                 required
                             >
                                 <option value="">Pilih Komoditas</option>
@@ -153,21 +140,23 @@ export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequest
 
                         {/* Quantity */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Perkiraan Jumlah *
                             </label>
                             <div className="relative">
                                 <input
                                     type="number"
                                     value={quantity}
-                                    onChange={(e) => setQuantity(e.target.value)}
-                                    className="w-full px-4 py-2.5 rounded-lg border bg-background pr-16"
+                                    onChange={(e) =>
+                                        setQuantity(e.target.value)
+                                    }
+                                    className="bg-background w-full rounded-lg border px-4 py-2.5 pr-16"
                                     placeholder="0"
                                     min="1"
                                     required
                                 />
                                 {selectedBuyerCommodity && (
-                                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                                    <span className="text-muted-foreground absolute top-1/2 right-4 -translate-y-1/2 text-sm">
                                         {selectedBuyerCommodity.commodity.unit}
                                     </span>
                                 )}
@@ -176,28 +165,32 @@ export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequest
 
                         {/* Message */}
                         <div>
-                            <label className="block text-sm font-medium mb-2">
+                            <label className="mb-2 block text-sm font-medium">
                                 Pesan (Opsional)
                             </label>
                             <textarea
                                 value={message}
                                 onChange={(e) => setMessage(e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-lg border bg-background resize-none"
+                                className="bg-background w-full resize-none rounded-lg border px-4 py-2.5"
                                 rows={3}
                                 placeholder="Tambahkan catatan untuk pembeli..."
                             />
                         </div>
 
                         {/* Info Box */}
-                        <div className="p-4 rounded-lg bg-tani-green/5 border border-tani-green/20">
+                        <div className="bg-tani-green/5 border-tani-green/20 rounded-lg border p-4">
                             <div className="flex items-start gap-3">
-                                <div className="w-8 h-8 rounded-full bg-tani-green/10 flex items-center justify-center flex-shrink-0">
-                                    <MessageSquare className="w-4 h-4 text-tani-green" />
+                                <div className="bg-tani-green/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
+                                    <MessageSquare className="text-tani-green h-4 w-4" />
                                 </div>
                                 <div className="text-sm">
-                                    <p className="font-medium text-tani-green mb-1">Catatan</p>
+                                    <p className="text-tani-green mb-1 font-medium">
+                                        Catatan
+                                    </p>
                                     <p className="text-muted-foreground">
-                                        Setelah提交, Anda akan diarahkan ke WhatsApp untuk berkomunikasi langsung dengan pembeli.
+                                        Setelah提交, Anda akan diarahkan ke
+                                        WhatsApp untuk berkomunikasi langsung
+                                        dengan pembeli.
                                     </p>
                                 </div>
                             </div>
@@ -208,21 +201,25 @@ export default function SaleRequestModal({ buyer, isOpen, onClose }: SaleRequest
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="flex-1 px-4 py-2.5 rounded-lg border hover:bg-muted transition-colors"
+                                className="hover:bg-muted flex-1 rounded-lg border px-4 py-2.5 transition-colors"
                             >
                                 Batal
                             </button>
                             <button
                                 type="submit"
-                                disabled={!selectedCommodityId || !quantity || isSubmitting}
-                                className="flex-1 px-4 py-2.5 rounded-lg bg-tani-green text-white font-medium hover:bg-tani-green/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                                disabled={
+                                    !selectedCommodityId ||
+                                    !quantity ||
+                                    isSubmitting
+                                }
+                                className="bg-tani-green hover:bg-tani-green/90 flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {isSubmitting ? (
                                     'Mengirim...'
                                 ) : (
                                     <>
                                         Hubungi via WhatsApp
-                                        <ArrowRight className="w-4 h-4" />
+                                        <ArrowRight className="h-4 w-4" />
                                     </>
                                 )}
                             </button>

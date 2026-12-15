@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BuyerProfile;
 use App\Services\AuditLogService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BuyerManagementController extends Controller
 {
     /**
      * Display list of all buyers with their status.
      */
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
         $query = BuyerProfile::with(['user', 'verifier'])
             ->withCount(['transactions', 'favorites']);
@@ -35,7 +37,7 @@ class BuyerManagementController extends Controller
 
         // Search by business name
         if ($request->has('search') && $request->search) {
-            $query->where('business_name', 'like', '%' . $request->search . '%');
+            $query->where('business_name', 'like', '%'.$request->search.'%');
         }
 
         $buyers = $query->orderBy('created_at', 'desc')->paginate(15);
@@ -58,7 +60,7 @@ class BuyerManagementController extends Controller
     /**
      * Display a specific buyer.
      */
-    public function show(BuyerProfile $buyer)
+    public function show(BuyerProfile $buyer): Response
     {
         $buyer->load([
             'user',
@@ -79,7 +81,7 @@ class BuyerManagementController extends Controller
     /**
      * Suspend a buyer.
      */
-    public function suspend(Request $request, BuyerProfile $buyer)
+    public function suspend(Request $request, BuyerProfile $buyer): RedirectResponse
     {
         $request->validate([
             'reason' => 'required|string|max:500',
@@ -92,13 +94,13 @@ class BuyerManagementController extends Controller
             return back()->with('error', 'Buyer sudah dalam status suspenso.');
         }
 
-        $buyer->update([
+        $buyer->forceFill([
             'suspension_status' => 'suspended',
             'suspended_at' => now(),
             'suspended_by' => $admin->id,
             'suspension_reason' => $request->reason,
             'is_active' => false,
-        ]);
+        ])->save();
 
         // Log the suspension
         AuditLogService::logSuspend($admin, $buyer, $request->reason);
@@ -109,7 +111,7 @@ class BuyerManagementController extends Controller
     /**
      * Unsuspend (reactivate) a buyer.
      */
-    public function unsuspend(BuyerProfile $buyer)
+    public function unsuspend(BuyerProfile $buyer): RedirectResponse
     {
         $admin = auth()->user();
 
@@ -118,13 +120,13 @@ class BuyerManagementController extends Controller
             return back()->with('error', 'Buyer tidak dalam status suspenso.');
         }
 
-        $buyer->update([
+        $buyer->forceFill([
             'suspension_status' => 'active',
             'suspended_at' => null,
             'suspended_by' => null,
             'suspension_reason' => null,
-            'is_active' => true,
-        ]);
+            'is_active' => $buyer->verification_status !== BuyerProfile::STATUS_REJECTED,
+        ])->save();
 
         // Log the unsuspension
         AuditLogService::logAction(
@@ -140,27 +142,27 @@ class BuyerManagementController extends Controller
     /**
      * Toggle buyer active status.
      */
-    public function toggleActive(BuyerProfile $buyer)
+    public function toggleActive(BuyerProfile $buyer): RedirectResponse
     {
         $admin = auth()->user();
-        $newStatus = !$buyer->is_active;
+        $newStatus = ! $buyer->is_active;
 
         // Don't allow activating suspended buyers
-        if ($newStatus && $buyer->suspension_status === 'suspended') {
-            return back()->with('error', 'Tidak dapat mengaktifkan buyer yang sedang suspenso. Harapcabatalkan suspenso terlebih dahulu.');
+        if ($newStatus && ($buyer->isSuspended() || $buyer->verification_status === BuyerProfile::STATUS_REJECTED)) {
+            return back()->with('error', 'Selesaikan penangguhan atau verifikasi sebelum mengaktifkan pembeli.');
         }
 
-        $buyer->update([
+        $buyer->forceFill([
             'is_active' => $newStatus,
-        ]);
+        ])->save();
 
         AuditLogService::logAction(
             $admin,
             $newStatus ? 'activated' : 'deactivated',
             $buyer,
-            "Buyer {$buyer->business_name} has been " . ($newStatus ? 'activated' : 'deactivated')
+            "Buyer {$buyer->business_name} has been ".($newStatus ? 'activated' : 'deactivated')
         );
 
-        return back()->with('success', "Buyer {$buyer->business_name} berhasil " . ($newStatus ? 'diaktifkan' : 'dinonaktifkan') . ".");
+        return back()->with('success', "Buyer {$buyer->business_name} berhasil ".($newStatus ? 'diaktifkan' : 'dinonaktifkan').'.');
     }
 }

@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -32,16 +31,18 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable, HasRoles;
+    use HasFactory, HasRoles, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
      * Role constants.
      */
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_FARMER = 'farmer';
+
     public const ROLE_BUYER = 'buyer';
 
     /**
@@ -60,6 +61,8 @@ class User extends Authenticatable implements PasskeyUser
 
     /**
      * Get the farmer profile.
+     *
+     * @return HasOne<FarmerProfile, $this>
      */
     public function farmerProfile(): HasOne
     {
@@ -68,6 +71,8 @@ class User extends Authenticatable implements PasskeyUser
 
     /**
      * Get the buyer profile.
+     *
+     * @return HasOne<BuyerProfile, $this>
      */
     public function buyerProfile(): HasOne
     {
